@@ -22,3 +22,4 @@
   why in one or two lines.
 - Done means: each behaviour in the issue's "Done when" has a test, and
   `dotnet test` passes. Show me the command and its output.
+- I prefer following best practices. If, for any reason, we stray from a best practice, surface it clearly.
