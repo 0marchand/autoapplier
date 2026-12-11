@@ -28,7 +28,7 @@ public class ServerOutputTests
         server.BeginOutputReadLine();
         server.BeginErrorReadLine();
 
-        var sawStartupLog = started.Wait(TimeSpan.FromSeconds(10));
+        var sawStartupLog = started.Wait(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
         server.Kill(entireProcessTree: true);
         server.WaitForExit();
 
