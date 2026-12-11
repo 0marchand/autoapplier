@@ -1,0 +1,24 @@
+# Commands
+- Build: dotnet build
+- Test: dotnet test
+
+# Git workflow
+- One issue per task. Branch from main, named `<issue-number>-<short-slug>`.
+- Never commit directly to main.
+- Commit messages: imperative mood, reference the issue (#3).
+- Open PRs with `gh pr create`; the body includes `Closes #<issue>` and the test command's result.
+
+# Gotchas
+- The MCP server talks over stdout. Nothing in the server may write to
+  standard output; log to stderr or a file.
+
+# Working with me
+- I read every line. Keep diffs small and limited to the issue.
+- Don't add what the issue doesn't ask for: no extra packages, abstractions,
+  config or files. If you think something is missing, say so in one line
+  and carry on without it.
+- Ask before adding a NuGet package.
+- When you choose between approaches, or use a .NET idiom, say which and
+  why in one or two lines.
+- Done means: each behaviour in the issue's "Done when" has a test, and
+  `dotnet test` passes. Show me the command and its output.
