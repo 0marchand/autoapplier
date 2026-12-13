@@ -33,6 +33,6 @@ public class ServerOutputTests
         server.WaitForExit();
 
         Assert.True(sawStartupLog, "The host's startup log never appeared on stderr.");
-        Assert.Equal("deliberately broken", stdout.ToString());
+        Assert.Equal("", stdout.ToString());
     }
 }
