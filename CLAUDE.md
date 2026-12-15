@@ -6,6 +6,8 @@
 - One issue per task. Branch from main, named `<issue-number>-<short-slug>`.
 - Never commit directly to main.
 - Commit messages: imperative mood, reference the issue (#3).
+- Each issue has a "Design doc changes" section (or "None"); its PR updates
+  `docs/design.md` to match and adds a row to its Change log: what changed and why.
 - Open PRs with `gh pr create`; the body includes `Closes #<issue>` and the test command's result.
 
 # Gotchas
