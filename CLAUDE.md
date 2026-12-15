@@ -10,6 +10,15 @@
   `docs/design.md` to match and adds a row to its Change log: what changed and why.
 - Open PRs with `gh pr create`; the body includes `Closes #<issue>` and the test command's result.
 
+# Planning
+- Each stage has one tracking issue: an ordered checklist, worked top to
+  bottom. Its lines start as plain text.
+- A line becomes an issue only when it's next, with Context, Scope, Out of
+  scope, Done when and Design doc changes; the line is then replaced with a link.
+- New work found partway is a new line where it belongs. Issue numbers are
+  IDs, not the order.
+- No dependency links, labels or placeholder issues.
+
 # Gotchas
 - The MCP server talks over stdout. Nothing in the server may write to
   standard output; log to stderr or a file.
