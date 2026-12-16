@@ -1,4 +1,4 @@
-# LinkedIn Auto-Applier: Stage 1 (Ingest) Design
+# LinkedIn Auto-Applier: Stage 1 (Ingest) Spec
 
 Nov 30, 2026 · @François Marchand
 
@@ -60,7 +60,7 @@ Every load-bearing assumption for stage 1 was tested on 29 and 30 November 2026 
 | Clicking Apply moves the job to "In progress" in your LinkedIn tracker | Apply spike | No Apply clicks in stage 1 |
 | Claude in Chrome and a local MCP server work together in one desktop app chat | Weather server test, 30 Nov | The architecture holds |
 | The results list renders only when the URL has a `currentJobId`; a nonexistent ID (2084514754) shows "this job doesn't exist" but still lists the 25 cards | Your manual check, 15 Dec | The start URL carries that fake ID, so no real, stale job opens |
-| By default the C# MCP SDK escapes `&` in tool output as `&`, and the agent receives that text as is | Your manual check, 16 Dec | Tool output uses relaxed JSON escaping, so the agent copies the URL without decoding anything |
+| By default the C# MCP SDK escapes `&` in tool output as `\u0026`, and the agent receives that text as is | Your manual check, 16 Dec | Tool output uses relaxed JSON escaping, so the agent copies the URL without decoding anything |
 
 ## Architecture
 
@@ -277,7 +277,7 @@ Build the thinnest end-to-end path first; each step's acceptance check proves th
 
 ## Change log
 
-Each change to this document after 30 November 2026: what changed and why. Every issue lists its design doc changes, and its pull request adds them here.
+Each change to this document after 30 November 2026: what changed and why. Every issue lists its spec changes, and its pull request adds them here.
 
 | Date | Change | Why | Issue |
 | --- | --- | --- | --- |
@@ -295,4 +295,6 @@ Each change to this document after 30 November 2026: what changed and why. Every
 | 2026-12-15 | Decision log: the start URL constant replaces the `appsettings.json` and content root rows | Records the reversal; the old rows stay as history | #10 |
 | 2026-12-15 | Verified facts: the results list needs a `currentJobId`; a fake one works | Explains the ID in the start URL | #10 |
 | 2026-12-15 | Build order links to the tracking issue, #9 | The issue split lives there | #10 |
-| 2026-12-16 | Verified facts: the SDK escapes `&` as `&` by default; tool output now uses relaxed escaping | Found in the manual check; the agent must copy text exactly, not decode it | #10 |
+| 2026-12-16 | Verified facts: the SDK escapes `&` as `\u0026` by default; tool output now uses relaxed escaping | Found in the manual check; the agent must copy text exactly, not decode it | #10 |
+| 2026-12-16 | Renamed `docs/design.md` to `docs/spec.md`, with the title to match | One term for one document: "spec" | #12 |
+| 2026-12-16 | Fixed two rows from #10 that read "escapes `&` as `&`"; they now say `\u0026` | The escape sequence was lost when the rows were written | #12 |
