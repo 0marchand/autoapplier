@@ -39,7 +39,7 @@ Deterministic code does the work by default; the agent handles only what varies,
 
 ## Verified facts
 
-Every load-bearing assumption for stage 1 was tested on 29 and 30 November 2026; each fact below has a test behind it.
+Every load-bearing assumption for stage 1 was tested on 29 and 30 November 2026 unless dated; each fact below has a test behind it.
 
 | Fact | Evidence | Design consequence |
 | --- | --- | --- |
@@ -59,6 +59,8 @@ Every load-bearing assumption for stage 1 was tested on 29 and 30 November 2026;
 | "Apply on company website" opens a new tab in the session's group; `tabs_context_mcp` shows its full URL | Apply spike | Stage 2 reads the domain there |
 | Clicking Apply moves the job to "In progress" in your LinkedIn tracker | Apply spike | No Apply clicks in stage 1 |
 | Claude in Chrome and a local MCP server work together in one desktop app chat | Weather server test, 30 Nov | The architecture holds |
+| The results list renders only when the URL has a `currentJobId`; a nonexistent ID (2084514754) shows "this job doesn't exist" but still lists the 25 cards | Your manual check, 15 Dec | The start URL carries that fake ID, so no real, stale job opens |
+| By default the C# MCP SDK escapes `&` in tool output as `&`, and the agent receives that text as is | Your manual check, 16 Dec | Tool output uses relaxed JSON escaping, so the agent copies the URL without decoding anything |
 
 ## Architecture
 
@@ -108,7 +110,7 @@ The MCP server exposes three tools to stage 1; each response says what happened,
 
 | Tool | Input | Returns | Server checks |
 | --- | --- | --- | --- |
-| `get_setup` | None | Start URL (from `appsettings.json`) and helper code | None |
+| `get_setup` | None | Start URL (a constant in the server) and helper code | None |
 | `register_cards` | Cards (job ID, title, company) | Jobs not yet in `postings` (ID, title, company) | Validates the cards |
 | `store_raw_posting` | Job ID, header fields, chunks exactly as received, length, hash | Stored, or mismatch with "retry" | Job not already stored; decodes and joins the chunks; recomputes length and hash. It doesn't parse: the worker does |
 
@@ -244,6 +246,7 @@ Each decision below was made on 29 or 30 November 2026 unless dated, with the re
 | (15 Dec 2026) `helper.js` is an embedded resource | No file path at runtime; the helper ships with the server |
 | (15 Dec 2026) The server's content root is its own folder (`AppContext.BaseDirectory`), untested | The app that launches the server picks the working directory, and `appsettings.json` must still be found. One line, so no test: a deliberate exception |
 | (15 Dec 2026) Each issue carries its design doc changes, logged in the Change log | Keeps this document in step with the code |
+| (15 Dec 2026) The start URL is a constant in the code; this replaces the `appsettings.json` and content root rows | One value, run from source: a settings file added problems and no value. Revisit with a second setting or a second machine |
 
 ## Open questions
 
@@ -259,7 +262,7 @@ None of these blocks the first build; each is answered when its stage or a real 
 
 ## Build order
 
-Build the thinnest end-to-end path first; each step's acceptance check proves the next step's assumption.
+Build the thinnest end-to-end path first; each step's acceptance check proves the next step's assumption. The steps are cut into issues in the tracking issue, [#9](https://github.com/0marchand/autoapplier/issues/9).
 
 1. **Server skeleton:** the C# MCP server and `get_setup`.
    - Accepted when a chat calls `get_setup` and gets the helper code back.
@@ -288,3 +291,8 @@ Each change to this document after 30 November 2026: what changed and why. Every
 | 2026-12-15 | Observability: the host's own logs go to stderr | Matches the scaffold built in #1 | #5 |
 | 2026-12-15 | CI runs only the C# suite, for now | No JavaScript tests exist yet; matches #2 | #5 |
 | 2026-12-15 | New Decision log rows are dated; this Change log added | Each issue now carries its design doc changes | #5 |
+| 2026-12-15 | `get_setup`'s start URL is a constant in the server, not in `appsettings.json` | One value, run from source: the settings file only added problems | #10 |
+| 2026-12-15 | Decision log: the start URL constant replaces the `appsettings.json` and content root rows | Records the reversal; the old rows stay as history | #10 |
+| 2026-12-15 | Verified facts: the results list needs a `currentJobId`; a fake one works | Explains the ID in the start URL | #10 |
+| 2026-12-15 | Build order links to the tracking issue, #9 | The issue split lives there | #10 |
+| 2026-12-16 | Verified facts: the SDK escapes `&` as `&` by default; tool output now uses relaxed escaping | Found in the manual check; the agent must copy text exactly, not decode it | #10 |
