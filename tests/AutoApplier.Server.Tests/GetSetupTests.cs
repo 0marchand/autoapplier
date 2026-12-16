@@ -1,5 +1,6 @@
 using System.Text.Json;
 using ModelContextProtocol.Client;
+using ModelContextProtocol.Protocol;
 
 namespace AutoApplier.Server.Tests;
 
@@ -21,6 +22,18 @@ public class GetSetupTests
         var setup = await CallGetSetupAsync();
 
         Assert.Equal(SetupTool.StartUrl, setup.GetProperty("startUrl").GetString());
+    }
+
+    [Fact]
+    public async Task Get_setup_text_carries_the_start_url_without_escaped_ampersands()
+    {
+        await using var client = await ConnectAsync();
+
+        var result = await client.CallToolAsync("get_setup", cancellationToken: TestContext.Current.CancellationToken);
+
+        // The agent reads this text; it must copy the URL, not decode & back into &.
+        var text = Assert.Single(result.Content.OfType<TextContentBlock>()).Text;
+        Assert.Contains(SetupTool.StartUrl, text);
     }
 
     [Fact]
