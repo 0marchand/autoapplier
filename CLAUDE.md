@@ -6,18 +6,24 @@
 - One issue per task. Branch from main, named `<issue-number>-<short-slug>`.
 - Never commit directly to main.
 - Commit messages: imperative mood, reference the issue (#3).
-- Each issue has a "Design doc changes" section (or "None"); its PR updates
-  `docs/design.md` to match and adds a row to its Change log: what changed and why.
+- Each issue has a "Spec changes" section (or "None"); its PR updates
+  `docs/spec.md` to match and adds a row to its Change log: what changed and why.
 - Open PRs with `gh pr create`; the body includes `Closes #<issue>` and the test command's result.
 
 # Planning
-- Each stage has one tracking issue: an ordered checklist, worked top to
-  bottom. Its lines start as plain text.
-- A line becomes an issue only when it's next, with Context, Scope, Out of
-  scope, Done when and Design doc changes; the line is then replaced with a link.
-- New work found partway is a new line where it belongs. Issue numbers are
-  IDs, not the order.
-- No dependency links, labels or placeholder issues.
+- Work is planned per stage in a tracking issue. Use the plan-stage skill to set one
+  up, to draft its next issue, and to add work found partway.
+
+# Review
+- I review PRs in VS Code (GitHub Pull Requests extension) with single line comments,
+  and tell you in chat when new ones are up.
+- Read them with `gh api repos/<owner>/<repo>/pulls/<n>/comments` and reply in each thread.
+  Start replies with "**Claude:**" while you post from my account.
+- Each reply either explains (a concept new to me: no code change) or fixes (unclear
+  code or a bug: change the code, add a test for a behaviour, name the commit).
+- A fix you can't finish right away gets a reply at once ("fixing; blocked on X"),
+  then another with the commit.
+- I resolve threads; you don't.
 
 # Gotchas
 - The MCP server talks over stdout. Nothing in the server may write to
