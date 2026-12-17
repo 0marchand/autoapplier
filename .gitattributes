@@ -1,0 +1,2 @@
+# Snapshots are compared byte for byte: Git must never convert their line endings.
+tests/AutoApplier.Server.Tests/Snapshots/** -text
