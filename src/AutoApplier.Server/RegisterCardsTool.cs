@@ -12,8 +12,8 @@ public static class RegisterCardsTool
     public const string DuplicateJobId = "job ID appears earlier in this call";
 
     [McpServerTool(Name = "register_cards", ReadOnly = true, UseStructuredContent = true)]
-    [Description("Takes cards (jobId, title, company) as read from the results page. Returns jobs, the valid cards in input order exactly as sent, and rejected, each invalid card as sent with one reason per broken rule.")]
-    public static RegisteredCards RegisterCards(Card[] cards)
+    [Description("Takes cards (jobId, title, company) as read from the results page. Returns jobs, the valid cards not already stored, in input order exactly as sent, and rejected, each invalid card as sent with one reason per broken rule.")]
+    public static RegisteredCards RegisterCards(Card[] cards, PostingStore postings)
     {
         var jobs = new List<Card>();
         var rejected = new List<RejectedCard>();
@@ -31,7 +31,9 @@ public static class RegisterCardsTool
             else rejected.Add(new RejectedCard(card.JobId, card.Title, card.Company, reasons));
         }
 
-        return new RegisteredCards(jobs, rejected);
+        // The ledger rule: skip any job already stored. Valid cards all have a job ID.
+        var stored = postings.StoredJobIds(jobs.Select(j => j.JobId!));
+        return new RegisteredCards(jobs.Where(j => !stored.Contains(j.JobId!)).ToList(), rejected);
     }
 }
 
