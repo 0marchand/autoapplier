@@ -33,7 +33,7 @@ public static class RegisterCardsTool
 
         // The ledger rule: skip any job already stored. Valid cards all have a job ID.
         var stored = postings.StoredJobIds(jobs.Select(j => j.JobId!));
-        return new RegisteredCards(jobs.Where(j => !stored.Contains(j.JobId!)).ToList(), rejected);
+        return new RegisteredCards(jobs.ExceptBy(stored, j => j.JobId).ToList(), rejected);
     }
 }
 
