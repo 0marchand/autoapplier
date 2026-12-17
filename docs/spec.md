@@ -69,7 +69,7 @@ flowchart LR
     page["LinkedIn results page<br/>helper: window.__ingest"]
     agent["Agent<br/>Claude in Chrome, in the desktop app"]
     server["MCP server, C#<br/>tools and parse worker"]
-    db[("PostgreSQL<br/>postings")]
+    db[("SQLite file<br/>postings")]
     llm["LLM API"]
 
     agent -- "clicks, javascript_tool" --> page
@@ -136,21 +136,23 @@ Conventions:
 
 ## Data model
 
-One PostgreSQL table, `postings`, holds stage 1's output: one row per job, keyed by job ID.
+One SQLite table, `postings`, holds stage 1's output: one row per job, keyed by job ID. It lives in `autoapplier.db`, in the folder above the server's own: `%LOCALAPPDATA%\AutoApplier\autoapplier.db` for the published copy.
 
 | Column | Type | Written by | Notes |
 | --- | --- | --- | --- |
 | `job_id` | Text, primary key | Stage 1 | LinkedIn's job ID |
 | Header fields: title, company, place, age, applicants, apply type | Text | Stage 1 | Never changed |
 | `description`, `length`, `hash` | Text, integer, text | Stage 1 | The raw slice, "… more" included; never changed |
-| `captured_at` | Timestamp | Stage 1 |  |
-| `parsed` | JSONB | Parse worker | Facts, discrepancies, verdict and reason, flags; shape checked by a C# class |
-| `parsed_at` | Timestamp, null until parsed | Parse worker |  |
+| `captured_at` | ISO-8601 UTC text | Stage 1 |  |
+| `parsed` | JSON text | Parse worker | Facts, discrepancies, verdict and reason, flags; shape checked by a C# class |
+| `parsed_at` | ISO-8601 UTC text, null until parsed | Parse worker |  |
 | `parse_error` | Text, null unless parsing failed | Parse worker | Verbose: which part failed, the message, the HTTP status, and the model's raw output on a schema failure; never request headers |
-| `closed` | Boolean | Stage 2 | True when you skipped the job or it was applied to |
-| `applied_at` | Timestamp, null unless applied | Stage 2 | Only set on a closed row (a database check) |
+| `closed` | Integer, 0 or 1 | Stage 2 | True when you skipped the job or it was applied to |
+| `applied_at` | ISO-8601 UTC text, null unless applied | Stage 2 | Only set on a closed row (a database check) |
 
 The ledger rule: `register_cards` skips any job ID already in `postings`. Open jobs reach you through stage 2; closed ones are done.
+
+The schema grows in numbered steps: `PRAGMA user_version` records how many have run, and the server applies the missing ones at startup. Each issue adds the step for the columns it needs, so the table starts with `job_id` only. A step that adds `NOT NULL` columns rebuilds the table, since SQLite can't add them in place.
 
 ## Parse worker
 
@@ -203,7 +205,7 @@ Everything except clicking is tested without a browser; clicking is tested live.
 
 - **Page helper:** tested against saved snapshots of the live page (`document.documentElement.outerHTML`), not "Save page as" source.
 - **Snapshot set:** Easy Apply, offsite, bilingual, a "(Verified job)" card, a header-vs-description conflict; later, a posting with quotes, backslashes and links.
-- **Server:** xUnit tests for each tool against stored fixtures.
+- **Server:** xUnit tests for each tool against stored fixtures. Each test that starts the server gives it its own database file, so CI needs no database.
 - **Hash:** shared test inputs and expected hashes, run in both JavaScript and C#.
 - **CI:** GitHub Actions runs the C# suite on every pull request; the JavaScript suite joins it once the helper has tests.
 - **Fixture hygiene:** remove your name and profile details from snapshots before committing; the repo is public.
@@ -248,6 +250,11 @@ Each decision below was made on 29 or 30 November 2026 unless dated, with the re
 | (15 Dec 2026) The server's content root is its own folder (`AppContext.BaseDirectory`), untested | The app that launches the server picks the working directory, and `appsettings.json` must still be found. One line, so no test: a deliberate exception |
 | (15 Dec 2026) Each issue carries its design doc changes, logged in the Change log | Keeps this document in step with the code |
 | (15 Dec 2026) The start URL is a constant in the code; this replaces the `appsettings.json` and content root rows | One value, run from source: a settings file added problems and no value. Revisit with a second setting or a second machine |
+| (17 Dec 2026) SQLite replaces PostgreSQL | One user, one machine, one table: a file needs no database server, install, password or CI service |
+| (17 Dec 2026) Dapper on `Microsoft.Data.Sqlite` | The SQL stays visible, and rows map onto records without hand-written reading code |
+| (17 Dec 2026) The schema grows in numbered steps recorded in `PRAGMA user_version`, not a migration package | SQLite's own tool for this; a package would add a journal table for what is one integer |
+| (17 Dec 2026) `parsed` is JSON text; this replaces the JSONB row | A `STRICT` SQLite table has no JSON type; SQLite's JSON functions read text |
+| (17 Dec 2026) The database path follows the server's folder, not a fixed app-data path | Only the published copy can reach real data; the tests and `dotnet run` get a throwaway file. Strays from the usual fixed path, deliberately |
 
 ## Open questions
 
@@ -267,7 +274,7 @@ Build the thinnest end-to-end path first; each step's acceptance check proves th
 
 1. **Server skeleton:** the C# MCP server and `get_setup`.
    - Accepted when a chat calls `get_setup` and gets the helper code back.
-2. **Cards:** PostgreSQL with the `postings` table, the helper with `listCards`, plus `register_cards`.
+2. **Cards:** SQLite with the `postings` table, the helper with `listCards`, plus `register_cards`.
    - Accepted when it passes against a saved snapshot, then on the live page.
 3. **Postings:** `preparePosting`, `readChunk` and `store_raw_posting`, with the shared hash tests in CI.
    - Accepted when one live posting is stored and its hash matches.
@@ -302,3 +309,9 @@ Each change to this document after 30 November 2026: what changed and why. Every
 | 2026-12-17 | `register_cards` returns each rejected card with its reasons, next to the jobs | One bad card shouldn't block the page; every card ends up stored or in the summary | #18 |
 | 2026-12-17 | `register_cards` checks: the job ID is digits only, the title and company aren't blank, each job ID appears once per call | "Validates the cards" didn't say what makes a card valid | #18 |
 | 2026-12-17 | Failure handling: a new `invalid_card` row | A rejected card is a failure step with a reason, like the others | #18 |
+| 2026-12-17 | Data model: one SQLite table in `autoapplier.db` beside the server's folder, with SQLite types (JSON text, ISO-8601 text, 0 or 1) | PostgreSQL's weight bought nothing for one user and one table | #25 |
+| 2026-12-17 | Data model: the schema grows in numbered steps recorded in `user_version`; steps that add `NOT NULL` columns rebuild the table | Columns arrive with the issue that needs them | #25 |
+| 2026-12-17 | Architecture diagram: "SQLite file" replaces "PostgreSQL" | Matches the data model | #25 |
+| 2026-12-17 | Decision log: five rows for SQLite, Dapper, the schema steps, JSON text and the database path | Records the switch and the reasons; the PostgreSQL rows stay as history | #25 |
+| 2026-12-17 | Build order, step 2: SQLite replaces PostgreSQL | Matches the data model | #25 |
+| 2026-12-17 | Testing: each server test gets its own database file; CI needs no database | How the tests stay apart without a database service | #25 |

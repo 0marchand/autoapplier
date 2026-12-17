@@ -18,6 +18,11 @@ var toolJson = new JsonSerializerOptions(McpJsonUtilities.DefaultOptions)
     Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
 };
 
+// --DatabasePath <file> overrides the default; the tests give each test its own file.
+var connectionString = Database.ConnectionString(builder.Configuration["DatabasePath"] ?? Database.DefaultPath);
+Database.ApplySchema(connectionString); // Before RunAsync, so the table exists before any tool call.
+builder.Services.AddSingleton(new PostingStore(connectionString));
+
 builder.Services
     .AddMcpServer()
     .WithStdioServerTransport()

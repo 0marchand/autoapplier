@@ -8,13 +8,12 @@ public class ServerOutputTests
     [Fact]
     public void Server_writes_logs_to_stderr_and_nothing_to_stdout()
     {
-        var serverDll = Path.Combine(AppContext.BaseDirectory, "AutoApplier.Server.dll");
         var stdout = new StringBuilder();
         var started = new ManualResetEventSlim();
 
         using var server = new Process
         {
-            StartInfo = new ProcessStartInfo("dotnet", $"\"{serverDll}\"")
+            StartInfo = new ProcessStartInfo("dotnet", [TestServer.ServerDll, "--DatabasePath", TestServer.NewDatabasePath()])
             {
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,

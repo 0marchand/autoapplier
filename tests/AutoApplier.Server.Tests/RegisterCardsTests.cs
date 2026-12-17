@@ -1,4 +1,6 @@
 using System.Text.Json;
+using Dapper;
+using Microsoft.Data.Sqlite;
 
 namespace AutoApplier.Server.Tests;
 
@@ -60,9 +62,25 @@ public class RegisterCardsTests
         Assert.Equal([RegisterCardsTool.DuplicateJobId], Reasons(rejected));
     }
 
-    private static async Task<JsonElement> RegisterCardsAsync(string cardsJson)
+    [Fact]
+    public async Task A_stored_job_is_left_out_of_jobs_and_the_other_cards_come_back()
     {
-        await using var client = await TestServer.ConnectAsync();
+        var databasePath = TestServer.NewDatabasePath();
+        var connectionString = Database.ConnectionString(databasePath);
+        Database.ApplySchema(connectionString);
+        using (var connection = new SqliteConnection(connectionString))
+            connection.Execute("INSERT INTO postings (job_id) VALUES ('4300000001')");
+        var newCard = """{ "jobId": "4300000002", "title": "Backend Developer", "company": "Acme" }""";
+
+        var result = await RegisterCardsAsync($"[{ValidCard}, {newCard}]", databasePath);
+
+        Assert.True(JsonElement.DeepEquals(Json($"[{newCard}]"), result.GetProperty("jobs")));
+        Assert.Empty(result.GetProperty("rejected").EnumerateArray());
+    }
+
+    private static async Task<JsonElement> RegisterCardsAsync(string cardsJson, string? databasePath = null)
+    {
+        await using var client = await TestServer.ConnectAsync(databasePath);
 
         var result = await client.CallToolAsync(
             "register_cards",
