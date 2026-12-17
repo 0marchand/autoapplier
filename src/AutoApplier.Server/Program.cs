@@ -11,7 +11,7 @@ var builder = Host.CreateApplicationBuilder(args);
 // Standard output carries the MCP protocol: send every log level to stderr.
 builder.Logging.AddConsole(o => o.LogToStandardErrorThreshold = LogLevel.Trace);
 
-// The default encoder escapes characters such as & for HTML safety (&). Tool output goes to
+// The default encoder escapes characters such as & for HTML safety (as \u0026). Tool output goes to
 // an agent that copies text exactly, never into HTML, so it must carry the characters as they are.
 var toolJson = new JsonSerializerOptions(McpJsonUtilities.DefaultOptions)
 {
