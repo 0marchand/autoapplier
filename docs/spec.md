@@ -111,7 +111,7 @@ The MCP server exposes three tools to stage 1; each response says what happened,
 | Tool | Input | Returns | Server checks |
 | --- | --- | --- | --- |
 | `get_setup` | None | Start URL (a constant in the server) and helper code | None |
-| `register_cards` | Cards (job ID, title, company) | Jobs not yet in `postings` (ID, title, company) | Validates the cards |
+| `register_cards` | Cards (job ID, title, company) | Jobs not yet in `postings` (ID, title, company), and each rejected card with its reasons | The job ID is digits only; the title and company aren't blank; each job ID appears once per call |
 | `store_raw_posting` | Job ID, header fields, chunks exactly as received, length, hash | Stored, or mismatch with "retry" | Job not already stored; decodes and joins the chunks; recomputes length and hash. It doesn't parse: the worker does |
 
 How to call each tool lives in its MCP description, not in SKILL.md.
@@ -169,6 +169,7 @@ A failed job is noted for the chat summary and skipped; a page that needs you st
 | Failure step | When | What happens |
 | --- | --- | --- |
 | `click` | The card can't be found or clicked | Noted for the summary, next job |
+| `invalid_card` | `register_cards` rejects a card | Noted for the summary with the server's reason; the other cards go on |
 | `job_mismatch` | The URL's `currentJobId` isn't the expected job | Noted for the summary, next job |
 | `anchor_missing` | A text anchor isn't on the page | Noted for the summary, next job |
 | `helper_missing` | The helper is gone after a reload | Reinstall once; if it fails again, noted |
@@ -298,3 +299,6 @@ Each change to this document after 30 November 2026: what changed and why. Every
 | 2026-12-16 | Verified facts: the SDK escapes `&` as `\u0026` by default; tool output now uses relaxed escaping | Found in the manual check; the agent must copy text exactly, not decode it | #10 |
 | 2026-12-16 | Renamed `docs/design.md` to `docs/spec.md`, with the title to match | One term for one document: "spec" | #12 |
 | 2026-12-16 | Fixed two rows from #10 that read "escapes `&` as `&`"; they now say `\u0026` | The escape sequence was lost when the rows were written | #12 |
+| 2026-12-17 | `register_cards` returns each rejected card with its reasons, next to the jobs | One bad card shouldn't block the page; every card ends up stored or in the summary | #18 |
+| 2026-12-17 | `register_cards` checks: the job ID is digits only, the title and company aren't blank, each job ID appears once per call | "Validates the cards" didn't say what makes a card valid | #18 |
+| 2026-12-17 | Failure handling: a new `invalid_card` row | A rejected card is a failure step with a reason, like the others | #18 |

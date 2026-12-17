@@ -21,6 +21,6 @@ var toolJson = new JsonSerializerOptions(McpJsonUtilities.DefaultOptions)
 builder.Services
     .AddMcpServer()
     .WithStdioServerTransport()
-    .WithTools([typeof(SetupTool)], toolJson);
+    .WithTools([typeof(SetupTool), typeof(RegisterCardsTool)], toolJson);
 
 await builder.Build().RunAsync();

@@ -1,5 +1,4 @@
 using System.Text.Json;
-using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 
 namespace AutoApplier.Server.Tests;
@@ -7,13 +6,13 @@ namespace AutoApplier.Server.Tests;
 public class GetSetupTests
 {
     [Fact]
-    public async Task Server_lists_exactly_one_tool_get_setup()
+    public async Task Server_lists_exactly_two_tools_get_setup_and_register_cards()
     {
-        await using var client = await ConnectAsync();
+        await using var client = await TestServer.ConnectAsync();
 
         var tools = await client.ListToolsAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        Assert.Equal(["get_setup"], tools.Select(t => t.Name));
+        Assert.Equal(["get_setup", "register_cards"], tools.Select(t => t.Name).Order());
     }
 
     [Fact]
@@ -27,7 +26,7 @@ public class GetSetupTests
     [Fact]
     public async Task Get_setup_text_carries_the_start_url_without_escaped_ampersands()
     {
-        await using var client = await ConnectAsync();
+        await using var client = await TestServer.ConnectAsync();
 
         var result = await client.CallToolAsync("get_setup", cancellationToken: TestContext.Current.CancellationToken);
 
@@ -46,24 +45,12 @@ public class GetSetupTests
 
     private static async Task<JsonElement> CallGetSetupAsync()
     {
-        await using var client = await ConnectAsync();
+        await using var client = await TestServer.ConnectAsync();
 
         var result = await client.CallToolAsync("get_setup", cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.NotEqual(true, result.IsError);
         Assert.NotNull(result.StructuredContent);
         return result.StructuredContent.Value;
-    }
-
-    private static Task<McpClient> ConnectAsync()
-    {
-        var serverDll = Path.Combine(AppContext.BaseDirectory, "AutoApplier.Server.dll");
-        var transport = new StdioClientTransport(new StdioClientTransportOptions
-        {
-            Name = "AutoApplier.Server",
-            Command = "dotnet",
-            Arguments = [serverDll],
-        });
-        return McpClient.CreateAsync(transport, cancellationToken: TestContext.Current.CancellationToken);
     }
 }
