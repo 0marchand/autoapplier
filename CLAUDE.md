@@ -1,6 +1,8 @@
 # Commands
 - Build: dotnet build
 - Test: dotnet test
+- Browser for the helper tests, once per machine after a build:
+  `powershell -File tests/AutoApplier.Server.Tests/bin/Debug/net11.0/playwright.ps1 install chromium`
 
 # Git workflow
 - One issue per task. Branch from main, named `<issue-number>-<short-slug>`.

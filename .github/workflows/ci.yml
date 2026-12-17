@@ -16,4 +16,5 @@ jobs:
           global-json-file: global.json
       - run: dotnet restore
       - run: dotnet build --no-restore
+      - run: pwsh tests/AutoApplier.Server.Tests/bin/Debug/net11.0/playwright.ps1 install --with-deps chromium
       - run: dotnet test --no-build

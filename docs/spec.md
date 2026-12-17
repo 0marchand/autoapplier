@@ -61,6 +61,7 @@ Every load-bearing assumption for stage 1 was tested on 29 and 30 November 2026 
 | Claude in Chrome and a local MCP server work together in one desktop app chat | Weather server test, 30 Nov | The architecture holds |
 | The results list renders only when the URL has a `currentJobId`; a nonexistent ID (2084514754) shows "this job doesn't exist" but still lists the 25 cards | Your manual check, 15 Dec | The start URL carries that fake ID, so no real, stale job opens |
 | By default the C# MCP SDK escapes `&` in tool output as `\u0026`, and the agent receives that text as is | Your manual check, 16 Dec | Tool output uses relaxed JSON escaping, so the agent copies the URL without decoding anything |
+| A snapshot renders the live page's `innerText` byte for byte, but only with the stylesheet it links to; without it, 47 differences (missing line breaks, a hidden block that shows, spacing) | Spike #27, 17 Dec; window sizes from 700 to 2560 pixels wide match, 500 doesn't. The capture snippet's fetch of the stylesheets is allowed, and gives the same bytes as the CDN | Snapshots are saved with their stylesheets, captured in one step, and the test window is 1280×720 |
 
 ## Architecture
 
@@ -201,14 +202,33 @@ The skill stays under 40 lines: the flow, the limits and the stop rule, nothing 
 
 ## Testing
 
-Everything except clicking is tested without a browser; clicking is tested live.
+Everything except clicking is tested offline; clicking is tested live. The page helper runs in headless Chromium (Playwright for .NET), against snapshots.
 
-- **Page helper:** tested against saved snapshots of the live page (`document.documentElement.outerHTML`), not "Save page as" source.
+- **Page helper:** tested against saved snapshots of the live page (`document.documentElement.outerHTML`), not "Save page as" source. Each snapshot comes with the live `document.body.innerText` captured with it and the stylesheets it links to. A test checks that the snapshot renders that same text, served at the start URL in a 1280×720 window, with its stylesheets, page scripts off and every other request aborted.
+- **Capture:** on the live page, run this in the DevTools console. It downloads the page and its text, read at the same instant, and each stylesheet under its hashed file name, all with the browser's exact bytes (pasting into an editor could change line endings). A stylesheet it can't fetch is logged; download it from that address by hand. Stylesheet names are content hashes, so a file already in the snapshot folder is the same file.
+  ```js
+  const files = { "results-page.html": document.documentElement.outerHTML, "results-page.txt": document.body.innerText };
+  for (const link of document.querySelectorAll('link[rel="stylesheet"]')) {
+    try {
+      const response = await fetch(link.href);
+      if (!response.ok) throw new Error(response.status);
+      files[new URL(link.href).pathname.split("/").pop()] = await response.text();
+    } catch {
+      console.warn("Download by hand:", link.href);
+    }
+  }
+  for (const [name, body] of Object.entries(files)) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([body]));
+    a.download = name;
+    a.click();
+  }
+  ```
+  Snapshot files are stored byte-exact: `.gitattributes` marks their folder `-text`.
 - **Snapshot set:** Easy Apply, offsite, bilingual, a "(Verified job)" card, a header-vs-description conflict; later, a posting with quotes, backslashes and links.
 - **Server:** xUnit tests for each tool against stored fixtures. Each test that starts the server gives it its own database file, so CI needs no database.
 - **Hash:** shared test inputs and expected hashes, run in both JavaScript and C#.
-- **CI:** GitHub Actions runs the C# suite on every pull request; the JavaScript suite joins it once the helper has tests.
-- **Fixture hygiene:** remove your name and profile details from snapshots before committing; the repo is public.
+- **CI:** GitHub Actions runs the xUnit suite on every pull request, the helper's tests included; it installs Chromium first.
 - **Live:** one full run on page 1, where every job ends up either stored in postings or listed in the chat summary.
 
 ## Decision log
@@ -255,6 +275,11 @@ Each decision below was made on 29 or 30 November 2026 unless dated, with the re
 | (17 Dec 2026) The schema grows in numbered steps recorded in `PRAGMA user_version`, not a migration package | SQLite's own tool for this; a package would add a journal table for what is one integer |
 | (17 Dec 2026) `parsed` is JSON text; this replaces the JSONB row | A `STRICT` SQLite table has no JSON type; SQLite's JSON functions read text |
 | (17 Dec 2026) The database path follows the server's folder, not a fixed app-data path | Only the published copy can reach real data; the tests and `dotnet run` get a throwaway file. Strays from the usual fixed path, deliberately |
+| (17 Dec 2026) The helper is tested with Playwright for .NET in xUnit, not jsdom, happy-dom or npm Playwright | Real `innerText` in Chrome's engine, which jsdom lacks; one language, one test command, no npm |
+| (17 Dec 2026) Our own xUnit assembly fixture launches Chromium, not `Microsoft.Playwright.Xunit.v3` | That package isn't tested on our xUnit version or runner, and every test needs a custom context anyway. Revisit if Microsoft supports Microsoft.Testing.Platform, or we need other browsers |
+| (17 Dec 2026) Snapshots are served at the start URL, with every other request aborted and page scripts off | Nothing reaches the network, LinkedIn's code doesn't run, and the helper still sees the real URL |
+| (17 Dec 2026) Stylesheets are saved beside snapshots, not an MHTML capture and not a helper that selects elements | The only way tested that matches the live text and keeps the real URL: MHTML loads only from `file://`. LinkedIn's class names are hashed per build, so selecting by them would make the live helper more fragile. Fallback if stylesheets stop being enough: test the helper's text parsing on captured text alone |
+| (17 Dec 2026) Snapshots are committed as captured, without hygiene; this replaces the Fixture hygiene rule | Your name in a public repo is acceptable to you, and a scrub step adds weight. Session values in the HTML are useless without the cookie, which never appears in the page's HTML |
 
 ## Open questions
 
@@ -315,3 +340,11 @@ Each change to this document after 30 November 2026: what changed and why. Every
 | 2026-12-17 | Decision log: five rows for SQLite, Dapper, the schema steps, JSON text and the database path | Records the switch and the reasons; the PostgreSQL rows stay as history | #25 |
 | 2026-12-17 | Build order, step 2: SQLite replaces PostgreSQL | Matches the data model | #25 |
 | 2026-12-17 | Testing: each server test gets its own database file; CI needs no database | How the tests stay apart without a database service | #25 |
+| 2026-12-17 | Testing: the helper runs in headless Chromium against snapshots, not "without a browser" | jsdom has no `innerText`, and Chromium is the engine the helper runs in | #27 |
+| 2026-12-17 | Testing: each snapshot comes with the live text captured with it, a test that the snapshot renders it, and the capture steps | Snapshot tests are only worth something if a snapshot shows what the live page showed | #27 |
+| 2026-12-17 | Testing: snapshot files are byte-exact (`-text`) | Git on Windows would otherwise turn their line endings into CRLF | #27 |
+| 2026-12-17 | Testing, CI: the helper's tests are part of the xUnit suite, and CI installs Chromium; replaces "the JavaScript suite joins it" | There is no separate JavaScript suite | #27 |
+| 2026-12-17 | Testing: the Fixture hygiene bullet removed | Your choice; see the Decision log | #27 |
+| 2026-12-17 | Testing: snapshots carry their stylesheets; the capture snippet fetches them; the test window is 1280×720 | Without the stylesheet, the snapshot's text differs from the live page | #27 |
+| 2026-12-17 | Verified facts: a snapshot matches the live text only with its stylesheet | The spike's result | #27 |
+| 2026-12-17 | Decision log: five rows for Playwright for .NET, the assembly fixture, how snapshots are served, stylesheets beside snapshots, and no hygiene | Records the choices and their reasons | #27 |
