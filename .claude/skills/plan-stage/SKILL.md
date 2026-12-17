@@ -1,8 +1,8 @@
 ---
 name: plan-stage
 description: Plan work with GitHub tracking issues, one per stage from a spec's Build order
-  and one for process (#22). Use to set up a stage's tracking issue, to draft the next
-  issue, or to add work found partway.
+  and one for process (#22). Use to set up a stage's tracking issue, to pull the next
+  issue ("pull next issue"), or to add work found partway.
 ---
 
 # Plan a stage
@@ -11,7 +11,7 @@ A stage is planned in one tracking issue: an ordered checklist, worked top to bo
 Its lines start as plain text and become issues only when they're next.
 
 Process work (CLAUDE.md, the skills, the workflow) has its own tracking issue, #22,
-worked the same way. Its items go before a stage's next line.
+worked the same way. Its next line is proposed first when pulling the next issue.
 
 ## Rules
 - The checklist is the order. Issue numbers are IDs, not the order.
@@ -33,18 +33,23 @@ worked the same way. Its items go before a stage's next line.
 5. Show the split. Once it's approved, create the tracking issue: a link to the Build
    order, how to work the list, then the checklist grouped by step, as plain-text lines
    with the gaps in italics.
-6. Draft the first issue, as below.
+6. Draft the first issue, as in "Pull the next issue".
 
-## Draft the next issue
-1. Take the first plain-text line in #22; if it has none, the stage's first plain-text
-   line. Ask about its gaps until none of them block it.
-2. Draft the body:
+## Pull the next issue
+Triggered by "pull next issue".
+1. Find #22's first open line, then the current stage's first open line.
+2. Propose the process line first. If the user passes on it, propose the stage line.
+3. A line that's already an issue is proposed as is. For a plain-text line, ask about
+   its gaps until none of them block it, then draft the body:
    - Context: why, with links to the spec section and the tracking issue.
    - Scope.
    - Out of scope.
    - Done when: behaviours, one test each. Say which ones are checked by hand.
    - Spec changes: what the PR changes in the spec, or "None".
-3. Show it. Once it's approved, create it and replace its line with a link.
+
+   Show it. If approved, create it and replace its line with a link.
+4. Work the chosen issue to the end, merged or closed, before the next pull.
 
 ## Work found partway
-Add it as a new line where it belongs. It becomes an issue when its turn comes.
+Add it as a new line where it belongs. It waits for a pull: the issue in progress is
+finished first.

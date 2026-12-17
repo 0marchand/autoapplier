@@ -14,8 +14,10 @@
 
 # Planning
 - Work is planned in tracking issues: one per stage, and one for process (#22: CLAUDE.md,
-  the skills, the workflow). Process items go before a stage's next line. Use the
-  plan-stage skill to set one up, to draft its next issue, and to add work found partway.
+  the skills, the workflow). Use the plan-stage skill to set one up and to add work
+  found partway.
+- When I say "pull next issue", the plan-stage skill proposes #22's next line, then the
+  stage's. The issue I pick is finished before the next pull.
 
 # Review
 - I review PRs in VS Code (GitHub Pull Requests extension) with single line comments,
