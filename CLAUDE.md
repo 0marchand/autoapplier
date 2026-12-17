@@ -10,6 +10,9 @@
 - Commit messages: imperative mood, reference the issue (#3).
 - Each issue has a "Spec changes" section (or "None"); its PR updates
   `docs/spec.md` to match and adds a row to its Change log: what changed and why.
+- The spec is a strong guide, not a contract. When the work shows a better design,
+  propose it with the reason; if approved, the PR changes the spec to match, and the
+  issue's Spec changes section too. Never keep a weaker design because the spec says so.
 - Open PRs with `gh pr create`; the body includes `Closes #<issue>` and the test command's result.
 
 # Planning
