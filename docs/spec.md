@@ -43,9 +43,10 @@ Every load-bearing assumption for stage 1 was tested on 29 and 30 November 2026 
 
 | Fact | Evidence | Design consequence |
 | --- | --- | --- |
-| All 25 cards are in the page without scrolling, keyed by the `componentkey` attribute | Spike S1 | `listCards` needs no scroll step |
+| All 25 cards are in the page without scrolling, keyed by the `componentkey` attribute: each card's wrapper has `componentkey="job-card-component-ref-<job ID>"` | Spike S1; the results-page snapshot (#27) | `listCards` needs no scroll step, and reads the job ID from that attribute |
 | The description sits between "About the job" and "See how you compare" (else "About the company") | Spike S2; handoff spike (9,999 characters) | No LLM cleanup in stage 1 |
 | `javascript_tool` cuts each returned string at about 1,000 characters | Spike S3 | Read in 900-character chunks, as a setting |
+| A returned array comes back whole (25 objects, about 2,000 characters), serialized as JSON by the tool with its keys sorted; only a returned string is cut | Your live check, 17 Dec | `listCards` returns an array, not a string |
 | Retyped text came back byte-identical (5,284 characters, French accents) | Spike A | Retype, then check length and hash |
 | LinkedIn's security policy blocks requests from the page to localhost | Spike S5 (connect-src violation) | The agent must relay the text |
 | The tool's output filter redacts URLs with query strings, three-part hostnames (read as JWTs) and sensitive-looking key names | S1, handoff and Apply spikes | Return IDs, not URLs; read hostnames with `tabs_context_mcp` |
@@ -123,17 +124,18 @@ One JavaScript helper, `window.__ingest`, lives in `helper.js`, compiled into th
 
 | Function | Returns | Errors |
 | --- | --- | --- |
-| `listCards()` | Per card: job ID, title, company; strings JSON-encoded | anchor\_missing |
+| `listCards()` | An array of `{ jobId, title, company }`, one per card, in page order | anchor\_missing (no cards at all) |
 | `preparePosting(jobId)` | Header fields (title, company, place, age, applicants, apply type), length, hash, chunk count; keeps the description in the page | job\_mismatch (URL's `currentJobId` differs), anchor\_missing |
 | `readChunk(k)` | Chunk k of the description (900 characters), as `JSON.stringify` output | Helper gone, if the page reloaded: reinstall once |
 
 Conventions:
 
 - Promises are awaited explicitly.
+- An error is thrown as `Error("<failure step>: <detail>")`.
 - Return IDs and plain text only: no URLs, no hostnames, no keys named like secrets (token, cookie, auth).
 - The hash is 32-bit FNV-1a over UTF-16 code units, computed identically in JavaScript and C#.
 - The slice runs from "About the job" to "See how you compare" (else "About the company"); "… more" stays in the raw text.
-- Card parsing handles the "X (Verified job)" line followed by "X", which broke the first card script.
+- Card parsing reads the title from the card's visible title span (`aria-hidden="true"`), which never holds the screen-reader "(Verified job)" text, and the company from the card's second paragraph.
 
 ## Data model
 
@@ -174,7 +176,7 @@ A failed job is noted for the chat summary and skipped; a page that needs you st
 | `click` | The card can't be found or clicked | Noted for the summary, next job |
 | `invalid_card` | `register_cards` rejects a card | Noted for the summary with the server's reason; the other cards go on |
 | `job_mismatch` | The URL's `currentJobId` isn't the expected job | Noted for the summary, next job |
-| `anchor_missing` | A text anchor isn't on the page | Noted for the summary, next job |
+| `anchor_missing` | A text anchor isn't on the page | Noted for the summary, next job; from `listCards` (no cards at all), the run stops: an unexpected page |
 | `helper_missing` | The helper is gone after a reload | Reinstall once; if it fails again, noted |
 | `store_mismatch` | The server's length or hash check fails | Retry once; if it fails again, noted |
 | `other` | Anything else on one job | Noted with the error verbatim |
@@ -348,3 +350,9 @@ Each change to this document after 30 November 2026: what changed and why. Every
 | 2026-12-17 | Testing: snapshots carry their stylesheets; the capture snippet fetches them; the test window is 1280×720 | Without the stylesheet, the snapshot's text differs from the live page | #27 |
 | 2026-12-17 | Verified facts: a snapshot matches the live text only with its stylesheet | The spike's result | #27 |
 | 2026-12-17 | Decision log: five rows for Playwright for .NET, the assembly fixture, how snapshots are served, stylesheets beside snapshots, and no hygiene | Records the choices and their reasons | #27 |
+| 2026-12-17 | Verified facts: a returned array comes back whole; only a returned string is cut | Your live check; 25 cards as a JSON string would have been cut | #34 |
+| 2026-12-17 | Verified facts, the S1 row: the card wrapper's `componentkey` holds the job ID | Where `listCards` reads the job ID, seen in the snapshot | #34 |
+| 2026-12-17 | Page helper contract: `listCards` returns an array of `{ jobId, title, company }` in page order; `anchor_missing` means no cards at all | Replaces "strings JSON-encoded", which the tool now does by serializing the array | #34 |
+| 2026-12-17 | Page helper conventions: errors are thrown as `Error("<failure step>: <detail>")` | Throwing is the usual way a JavaScript function fails, and the agent already reads thrown errors | #34 |
+| 2026-12-17 | Page helper conventions: card parsing reads the visible title span; replaces handling the "(Verified job)" line | The screen-reader copy is filled in on only 6 of the snapshot's 25 cards; reading the visible span never meets it | #34 |
+| 2026-12-17 | Failure handling: `anchor_missing` from `listCards` stops the run | No cards means an unexpected page, not one failed job | #34 |
