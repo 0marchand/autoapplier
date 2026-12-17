@@ -1,13 +1,17 @@
 ---
 name: plan-stage
-description: Plan work from a spec's Build order with a GitHub tracking issue. Use to
-  set up a stage's tracking issue, to draft its next issue, or to add work found partway.
+description: Plan work with GitHub tracking issues, one per stage from a spec's Build order
+  and one for process (#22). Use to set up a stage's tracking issue, to draft the next
+  issue, or to add work found partway.
 ---
 
 # Plan a stage
 
 A stage is planned in one tracking issue: an ordered checklist, worked top to bottom.
 Its lines start as plain text and become issues only when they're next.
+
+Process work (CLAUDE.md, the skills, the workflow) has its own tracking issue, #22,
+worked the same way. Its items go before a stage's next line.
 
 ## Rules
 - The checklist is the order. Issue numbers are IDs, not the order.
@@ -32,7 +36,8 @@ Its lines start as plain text and become issues only when they're next.
 6. Draft the first issue, as below.
 
 ## Draft the next issue
-1. Take the first plain-text line. Ask about its gaps until none of them block it.
+1. Take the first plain-text line in #22; if it has none, the stage's first plain-text
+   line. Ask about its gaps until none of them block it.
 2. Draft the body:
    - Context: why, with links to the spec section and the tracking issue.
    - Scope.

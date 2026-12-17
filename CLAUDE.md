@@ -11,8 +11,9 @@
 - Open PRs with `gh pr create`; the body includes `Closes #<issue>` and the test command's result.
 
 # Planning
-- Work is planned per stage in a tracking issue. Use the plan-stage skill to set one
-  up, to draft its next issue, and to add work found partway.
+- Work is planned in tracking issues: one per stage, and one for process (#22: CLAUDE.md,
+  the skills, the workflow). Process items go before a stage's next line. Use the
+  plan-stage skill to set one up, to draft its next issue, and to add work found partway.
 
 # Review
 - I review PRs in VS Code (GitHub Pull Requests extension) with single line comments,
@@ -34,10 +35,11 @@
 
 # Working with me
 - I read every line. Keep diffs small and limited to the issue.
-- Don't add what the issue doesn't ask for: no extra packages, abstractions,
-  config or files. If you think something is missing, say so in one line
-  and carry on without it.
-- Ask before adding a NuGet package.
+- Stay within the issue: no abstractions, config or files it doesn't need.
+  If you think something is missing, say so in one line and carry on without it.
+- Choose tools on their merits. When the best option is a package, recommend it
+  over writing the code by hand; then ask before adding it, naming the package,
+  what it replaces and why. Asking is an approval step, not a cost.
 - When you choose between approaches, or use a .NET idiom, say which and
   why in one or two lines.
 - Done means: each behaviour in the issue's "Done when" has a test, and
