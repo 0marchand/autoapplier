@@ -13,9 +13,9 @@
 - Open PRs with `gh pr create`; the body includes `Closes #<issue>` and the test command's result.
 
 # Planning
-- Work is planned in tracking issues: one per stage, and one for process (#22: CLAUDE.md,
-  the skills, the workflow). Process items go before a stage's next line. Use the
-  plan-stage skill to set one up, to draft its next issue, and to add work found partway.
+- Start each task with `/next`.
+- Work is tracked in GitHub issues: one tracker per stage (ordered steps) and #22 for
+  process (no order). The plan-stage skill sets them up, fleshes out items and adds new ones.
 
 # Review
 - I review PRs in VS Code (GitHub Pull Requests extension) with single line comments,
