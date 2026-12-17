@@ -18,7 +18,7 @@
 - I review PRs in VS Code (GitHub Pull Requests extension) with single line comments,
   and tell you in chat when new ones are up.
 - Read them with `gh api repos/<owner>/<repo>/pulls/<n>/comments` and reply in each thread.
-  Start replies with "**Claude:**" while you post from my account.
+- You work as `0marchand-bot` (setup: `docs/bot-account.md`); merging needs my approval.
 - Each reply either explains (a concept new to me: no code change) or fixes (unclear
   code or a bug: change the code, add a test for a behaviour, name the commit).
 - A fix you can't finish right away gets a reply at once ("fixing; blocked on X"),
