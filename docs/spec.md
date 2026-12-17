@@ -282,6 +282,9 @@ Each decision below was made on 29 or 30 November 2026 unless dated, with the re
 | (17 Dec 2026) Snapshots are served at the start URL, with every other request aborted and page scripts off | Nothing reaches the network, LinkedIn's code doesn't run, and the helper still sees the real URL |
 | (17 Dec 2026) Stylesheets are saved beside snapshots, not an MHTML capture and not a helper that selects elements | The only way tested that matches the live text and keeps the real URL: MHTML loads only from `file://`. LinkedIn's class names are hashed per build, so selecting by them would make the live helper more fragile. Fallback if stylesheets stop being enough: test the helper's text parsing on captured text alone |
 | (17 Dec 2026) Snapshots are committed as captured, without hygiene; this replaces the Fixture hygiene rule | Your name in a public repo is acceptable to you, and a scrub step adds weight. Session values in the HTML are useless without the cookie, which never appears in the page's HTML |
+| (17 Dec 2026) Planning in Jira, not GitHub issues | Epics and stories fit how items are fleshed out, partly or fully, and Jira reads better as work experience. The closed GitHub issues stay as history |
+| (17 Dec 2026) Claude acts in Jira as an Atlassian service account, through Atlassian's MCP server | As on GitHub through its bot: a sanctioned bot account, free, using no license. Setup in `docs/jira-account.md` |
+| (17 Dec 2026) Status changes are Jira automation rules, plus a required CI check for the Jira key they depend on, not instructions to Claude | A rule runs every time; an instruction can be forgotten |
 
 ## Open questions
 
@@ -356,3 +359,4 @@ Each change to this document after 30 November 2026: what changed and why. Every
 | 2026-12-17 | Page helper conventions: errors are thrown as `Error("<failure step>: <detail>")` | Throwing is the usual way a JavaScript function fails, and the agent already reads thrown errors | #34 |
 | 2026-12-17 | Page helper conventions: card parsing reads the visible title span; replaces handling the "(Verified job)" line | The screen-reader copy is filled in on only 6 of the snapshot's 25 cards; reading the visible span never meets it | #34 |
 | 2026-12-17 | Failure handling: `anchor_missing` from `listCards` stops the run | No cards means an unexpected page, not one failed job | #34 |
+| 2026-12-17 | Decision log: three rows for planning in Jira, the service account, and status changes as rules | Planning moves to Jira | AA-1 |
