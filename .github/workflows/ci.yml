@@ -18,3 +18,16 @@ jobs:
       - run: dotnet build --no-restore
       - run: pwsh tests/AutoApplier.Server.Tests/bin/Debug/net11.0/playwright.ps1 install --with-deps chromium
       - run: dotnet test --no-build
+
+  jira-key:
+    name: Jira key
+    runs-on: ubuntu-latest
+    steps:
+      # Jira's rules find the story by the key at the start of the branch name.
+      - env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          if [[ ! "$BRANCH" =~ ^AA-[0-9]+- ]]; then
+            echo "::error::Branch '$BRANCH' must start with a Jira key, like AA-12-short-slug."
+            exit 1
+          fi
