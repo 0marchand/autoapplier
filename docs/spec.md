@@ -155,7 +155,7 @@ One SQLite table, `postings`, holds stage 1's output: one row per job, keyed by 
 
 The ledger rule: `register_cards` skips any job ID already in `postings`. Open jobs reach you through stage 2; closed ones are done.
 
-The schema grows in numbered steps: `PRAGMA user_version` records how many have run, and the server applies the missing ones at startup. Each issue adds the step for the columns it needs, so the table starts with `job_id` only. A step that adds `NOT NULL` columns rebuilds the table, since SQLite can't add them in place.
+The schema grows in numbered steps: `PRAGMA user_version` records how many have run, and the server applies the missing ones at startup. Each story adds the step for the columns it needs, so the table starts with `job_id` only. A step that adds `NOT NULL` columns rebuilds the table, since SQLite can't add them in place.
 
 ## Parse worker
 
@@ -285,6 +285,10 @@ Each decision below was made on 29 or 30 November 2026 unless dated, with the re
 | (17 Dec 2026) Planning in Jira, not GitHub issues | Epics and stories fit how items are fleshed out, partly or fully, and Jira reads better as work experience. The closed GitHub issues stay as history |
 | (17 Dec 2026) Claude acts in Jira as an Atlassian service account, through Atlassian's MCP server | As on GitHub through its bot: a sanctioned bot account, free, using no license. Setup in `docs/jira-account.md` |
 | (17 Dec 2026) Status changes are Jira automation rules, plus a required CI check for the Jira key they depend on, not instructions to Claude | A rule runs every time; an instruction can be forgotten |
+| (21 Dec 2026) In Jira, a stage is a release, a build step an epic, and a story one PR; process stories have the component "Process", not an epic | An epic stays the size of a deliverable and closes; a release groups a stage that ships as one thing. An epic that never closes, for process work, is a known anti-pattern. All on the Free plan |
+| (21 Dec 2026) Planning words follow Jira: "story" replaces item, issue and task; "tracker" and "plain line" are retired. Stage, spike, gap and "fleshed out" stay | One word for one thing, and "task" is also a Jira work type. "Stage" names a part of the product, and Jira has no word for the others |
+| (21 Dec 2026) A story exists from the start; its description grows from raw notes to fleshed out | Decisions and findings for far-off work land in Jira, not in a memory or a chat that can be lost |
+| (21 Dec 2026) An epic closes by a Jira rule when its last story is done; you create releases and components and mark a release released, Claude asks when one is needed | Closing an epic is a fact, so a rule does it. The service account keeps least privilege: managing releases and components needs a broader scope and direct API calls, for a step that happens about once per stage |
 
 ## Open questions
 
@@ -300,7 +304,7 @@ None of these blocks the first build; each is answered when its stage or a real 
 
 ## Build order
 
-Build the thinnest end-to-end path first; each step's acceptance check proves the next step's assumption. The steps are cut into issues in the tracking issue, [#9](https://github.com/0marchand/autoapplier/issues/9).
+Build the thinnest end-to-end path first; each step's acceptance check proves the next step's assumption. In Jira, stage 1 is the release [Stage 1: ingest](https://0marchand.atlassian.net/projects/AA/versions/10000/tab/release-report-all-issues), each step is an epic, and each epic is cut into stories. Steps 1 and 2 were planned in GitHub issue [#9](https://github.com/0marchand/autoapplier/issues/9).
 
 1. **Server skeleton:** the C# MCP server and `get_setup`.
    - Accepted when a chat calls `get_setup` and gets the helper code back.
@@ -315,7 +319,7 @@ Build the thinnest end-to-end path first; each step's acceptance check proves th
 
 ## Change log
 
-Each change to this document after 30 November 2026: what changed and why. Every issue lists its spec changes, and its pull request adds them here.
+Each change to this document after 30 November 2026: what changed and why. Every story lists its spec changes, and its pull request adds them here. The Issue column holds GitHub issue numbers up to #37, and Jira keys from AA-1 on.
 
 | Date | Change | Why | Issue |
 | --- | --- | --- | --- |
@@ -360,3 +364,7 @@ Each change to this document after 30 November 2026: what changed and why. Every
 | 2026-12-17 | Page helper conventions: card parsing reads the visible title span; replaces handling the "(Verified job)" line | The screen-reader copy is filled in on only 6 of the snapshot's 25 cards; reading the visible span never meets it | #34 |
 | 2026-12-17 | Failure handling: `anchor_missing` from `listCards` stops the run | No cards means an unexpected page, not one failed job | #34 |
 | 2026-12-17 | Decision log: three rows for planning in Jira, the service account, and status changes as rules | Planning moves to Jira | AA-1 |
+| 2026-12-21 | Build order: stage 1 links to its Jira release; each step is an epic | Planning moved to Jira | AA-2 |
+| 2026-12-21 | Decision log: three rows for the Jira structure, the planning words, and stories that grow from raw notes | Records the choices and their reasons | AA-2 |
+| 2026-12-21 | Change log: the Issue column holds Jira keys from AA-1 on | GitHub issues are history | AA-2 |
+| 2026-12-21 | Decision log: epics close by a rule; releases and components stay with you | Least privilege for the service account, with the steps written into plan-work | AA-2 |

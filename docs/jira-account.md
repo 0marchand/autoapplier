@@ -47,12 +47,14 @@ tools that look up your sites are refused.
 ## 4. GitHub link and status rules
 - The **GitHub for Atlassian** app (by Atlassian) is installed on 0marchand, for this
   repo only.
-- Two rules in Space settings → Automation, run as Automation for Jira (a service
+- Three rules in Space settings → Automation, run as Automation for Jira (a service
   account can't run rules):
   - Branch created → transition the work item to In Progress.
   - Pull request merged → re-fetch work item data → transition to Done.
+  - A story transitioned to Done → for its parent epic, if all its stories are done →
+    transition the epic to Done.
 
-Both rules find the story by the key at the start of the branch name.
+The first two find the story by the key at the start of the branch name.
 
 ## 5. Repository
 - CI's **Jira key** check fails a PR whose branch doesn't start with `AA-<n>-`. The
