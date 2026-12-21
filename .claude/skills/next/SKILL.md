@@ -21,6 +21,10 @@ Read them from Jira, not from memory (the connector's quirks are in plan-work):
 For each, note whether it's fleshed out: its description has Context, Scope, Out of
 scope, Done when and Spec changes. Anything less, raw notes included, isn't.
 
+If the stage search finds nothing while a release is still unreleased, the stage is done.
+Say so, and ask the user to release it: the space's Versions tab → the release → Release.
+The next search then looks in the next stage.
+
 ## Recommend
 Show the choices and recommend the one that makes most sense next, with the reason in a
 line or two. The user may pick another.

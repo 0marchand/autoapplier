@@ -288,6 +288,7 @@ Each decision below was made on 29 or 30 November 2026 unless dated, with the re
 | (21 Dec 2026) In Jira, a stage is a release, a build step an epic, and a story one PR; process stories have the component "Process", not an epic | An epic stays the size of a deliverable and closes; a release groups a stage that ships as one thing. An epic that never closes, for process work, is a known anti-pattern. All on the Free plan |
 | (21 Dec 2026) Planning words follow Jira: "story" replaces item, issue and task; "tracker" and "plain line" are retired. Stage, spike, gap and "fleshed out" stay | One word for one thing, and "task" is also a Jira work type. "Stage" names a part of the product, and Jira has no word for the others |
 | (21 Dec 2026) A story exists from the start; its description grows from raw notes to fleshed out | Decisions and findings for far-off work land in Jira, not in a memory or a chat that can be lost |
+| (21 Dec 2026) An epic closes by a Jira rule when its last story is done; you create releases and components and mark a release released, Claude asks when one is needed | Closing an epic is a fact, so a rule does it. The service account keeps least privilege: managing releases and components needs a broader scope and direct API calls, for a step that happens about once per stage |
 
 ## Open questions
 
@@ -366,3 +367,4 @@ Each change to this document after 30 November 2026: what changed and why. Every
 | 2026-12-21 | Build order: stage 1 links to its Jira release; each step is an epic | Planning moved to Jira | AA-2 |
 | 2026-12-21 | Decision log: three rows for the Jira structure, the planning words, and stories that grow from raw notes | Records the choices and their reasons | AA-2 |
 | 2026-12-21 | Change log: the Issue column holds Jira keys from AA-1 on | GitHub issues are history | AA-2 |
+| 2026-12-21 | Decision log: epics close by a rule; releases and components stay with you | Least privilege for the service account, with the steps written into plan-work | AA-2 |

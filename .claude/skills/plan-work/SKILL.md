@@ -21,8 +21,8 @@ notes, then fleshed out.
 ## Rules
 - In a stage, the backlog rank is the order. Keys are IDs, not the order.
 - No dependency links, labels or sub-tasks.
-- Don't move a story's status: Jira's rules move it to In Progress when its branch is
-  created, and to Done when its PR merges.
+- Don't move a status: Jira's rules move a story to In Progress when its branch is
+  created and to Done when its PR merges, and an epic to Done when its last story is.
 - Don't copy the split into the spec. The Build order stays at step level and links to
   the stage's release.
 - Create or change nothing in Jira until the user approves it.
@@ -36,7 +36,15 @@ Atlassian's MCP server, acting as the service account (`docs/jira-account.md`):
 - `createJiraIssue` drops components and fix versions without an error; `parent` works.
   Set them afterwards with `editJiraIssue` (`fixVersions`, `components`, each a list of
   `{ "name": ... }`), then read the story back to check.
-- It can't create releases or components: the user creates them in Jira.
+
+## The user's steps
+The service account can't create releases or components: least privilege, by choice.
+When one is needed, stop and ask the user, with the clicks:
+- A release: the space's Versions tab → Create version, named "Stage <n>: <name>".
+- A component: Space settings → Components → Create.
+
+Marking a release released is the user's decision, when the stage's last story is done.
+`/next` prompts it.
 
 ## Set up a stage
 1. Read the spec's Build order and the done work (the stories, and the GitHub issues
@@ -48,16 +56,16 @@ Atlassian's MCP server, acting as the service account (`docs/jira-account.md`):
 3. Check each story against INVEST. For any that's too big, name the pattern that splits
    it: happy path first, workflow steps, simple rule first, or a spike.
 4. Mark each story's spec gaps.
-5. Show the split. Once it's approved, the user creates the stage's release; then create
-   an epic per step, its description linking to that step in the Build order, and its
-   stories, in rank order, with their gaps in the description.
+5. Show the split. Once it's approved, ask the user to create the stage's release. Then
+   create an epic per step, its description linking to that step in the Build order, and
+   its stories, in rank order, with their gaps in the description.
 6. Flesh out the first story, as below.
 
 ## Raw notes
 A decision, finding or detail for a story that's far out is proposed as it comes; once
 approved, it goes into the story's description under "Notes", so it's there to consider
-when the story is fleshed out. Context
-that lives only in the user's head or in Claude's is lost otherwise.
+when the story is fleshed out. Context that lives only in the user's head or in Claude's
+is lost otherwise.
 
 ## Flesh out a story
 1. Read its notes and gaps. Ask about the gaps until none of them block it.
