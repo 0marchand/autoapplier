@@ -1,0 +1,1 @@
+Throwaway file for testing the Jira rules (AA-17). Never merged into main.
