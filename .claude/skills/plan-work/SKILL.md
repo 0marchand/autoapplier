@@ -40,7 +40,7 @@ Atlassian's MCP server, acting as the service account (`docs/jira-account.md`):
 ## The user's steps
 The service account can't create releases or components: least privilege, by choice.
 When one is needed, stop and ask the user, with the clicks:
-- A release: the space's Versions tab → Create version, named "Stage <n>: <name>".
+- A release: Space settings → Versions → Create release, named "Stage <n>: <name>".
 - A component: Space settings → Components → Create.
 
 Marking a release released is the user's decision, when the stage's last story is done.

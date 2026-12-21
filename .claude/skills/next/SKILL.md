@@ -22,7 +22,7 @@ For each, note whether it's fleshed out: its description has Context, Scope, Out
 scope, Done when and Spec changes. Anything less, raw notes included, isn't.
 
 If the stage search finds nothing while a release is still unreleased, the stage is done.
-Say so, and ask the user to release it: the space's Versions tab → the release → Release.
+Say so, and ask the user to release it: Space settings → Versions → the release → Release.
 The next search then looks in the next stage.
 
 ## Recommend
