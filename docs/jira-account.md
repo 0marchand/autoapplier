@@ -5,7 +5,9 @@ read and write it as an Atlassian **service account**: Atlassian's account type 
 integrations. Up to 5 are free per organization, and they use no Jira license.
 
 The site is on the Free plan: 150 automation steps a month, and no anonymous access.
-Making the space public needs the Standard plan.
+Making the space public needs the Standard plan. Nobody can delete a work item: the
+plan doesn't allow granting that permission. So test the rules on real stories, not
+throwaway ones.
 
 Steps 1, 2, 4 and 5 are done once; step 3 once per machine.
 
@@ -48,13 +50,38 @@ tools that look up your sites are refused.
 - The **GitHub for Atlassian** app (by Atlassian) is installed on 0marchand, for this
   repo only.
 - Three rules in Space settings → Automation, run as Automation for Jira (a service
-  account can't run rules):
-  - Branch created → transition the work item to In Progress.
-  - Pull request merged → re-fetch work item data → transition to Done.
-  - A story transitioned to Done → for its parent epic, if all its stories are done →
-    transition the epic to Done.
+  account can't run rules). Each is its steps, in order.
 
-The first two find the story by the key at the start of the branch name.
+**Branch created → In Progress**
+1. Branch created.
+2. Transition work item to In Progress.
+
+**PR merged → Done**
+1. Pull request merged.
+2. Re-fetch work item data.
+3. Create variable: `branchName` = `{{pullRequest.sourceBranch}}`.
+4. Compare two values: `{{branchName.match("(AA-[0-9]+)-.*")}}` equals `{{issue.key}}`.
+5. Transition work item to Done.
+
+Why each piece:
+- The trigger runs once for every work item whose key appears anywhere in the PR:
+  branch, title, description, commits, and the parent epic. Without step 4, a PR closes
+  every story it mentions.
+- `{{pullRequest.sourceBranch}}` prints as the branch name but isn't text: text
+  functions on it return nothing. Step 3 makes it text.
+- `.match()` must match the whole text, hence the trailing `.*`.
+
+**Epic transition to Done**
+1. Work item transitioned to Done. Allow rule trigger is on: another rule moves the
+   story.
+2. If issue type equals Story.
+3. For: Parent.
+4. If children all match the JQL `statusCategory = Done`.
+5. Transition work item to Done.
+
+A rule changes only once it's published: "Changes not enabled" in the rules list
+means an unpublished draft. Each rule's audit log shows its runs; a Log action adds
+values to it while debugging.
 
 ## 5. Repository
 - CI's **Jira key** check fails a PR whose branch doesn't start with `AA-<n>-`. The
