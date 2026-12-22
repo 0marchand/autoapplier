@@ -18,8 +18,9 @@ public static class Database
     [
         "CREATE TABLE postings (job_id TEXT PRIMARY KEY) STRICT",
         // Drops the rows: allowed until stage 1 is complete (docs/spec.md, Data model).
+        // IF EXISTS: a crash right after the drop must not block the next start.
         """
-        DROP TABLE postings;
+        DROP TABLE IF EXISTS postings;
         CREATE TABLE postings (
             job_id      TEXT NOT NULL PRIMARY KEY,
             title       TEXT NOT NULL,

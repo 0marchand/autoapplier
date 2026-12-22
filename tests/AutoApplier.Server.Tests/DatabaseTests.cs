@@ -48,4 +48,16 @@ public class DatabaseTests
             ["job_id", "title", "company", "place", "age", "applicants", "apply_type", "description", "length", "hash", "captured_at"],
             connection.Query<string>("SELECT name FROM pragma_table_info('postings') ORDER BY cid"));
     }
+
+    [Fact]
+    public void Applying_the_schema_recovers_from_a_crash_right_after_the_table_was_dropped()
+    {
+        var connectionString = Database.ConnectionString(TestServer.NewDatabasePath());
+        using var connection = new SqliteConnection(connectionString);
+        connection.Execute("PRAGMA user_version = 1");
+
+        Database.ApplySchema(connectionString);
+
+        Assert.Equal(1, connection.ExecuteScalar<int>("SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'postings'"));
+    }
 }
