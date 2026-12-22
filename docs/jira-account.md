@@ -15,36 +15,37 @@ Steps 1, 2, 4 and 5 are done once; step 3 once per machine.
 In admin.atlassian.com → Directory → Service accounts: create one, and give it access
 to Jira. Then create an API token for it:
 - App: Jira.
-- Scopes: `read:jira-work`, `write:jira-work`, `read:jira-user`.
+- Scopes: the Jira `agent-interface` scopes for read, search and write, plus `read:me`
+  and `read:account`.
 
-The token is shown only once.
+The token is shown only once, and its scopes can't change: other scopes mean a new
+token.
 
 ## 2. Allow API tokens for the MCP server
 In admin.atlassian.com → Rovo → Rovo MCP server → Authentication: allow API token
-authentication.
+authentication. The setting covers `/v2/mcp` too; the page doesn't say so, but the
+token works there.
 
 ## 3. Connect Claude Code
 Run this in the repo folder, in your own terminal, so the token never passes through
 Claude:
 
 ```powershell
-claude mcp add --transport http --scope local atlassian https://mcp.atlassian.com/v1/mcp --header "Authorization: Bearer <the token>"
+claude mcp add --transport http --scope local atlassian https://mcp.atlassian.com/v2/mcp --header "Authorization: Bearer <the token>"
 ```
 
-- If `claude` isn't on the PATH, run the copy bundled with the VS Code extension:
-  `& "$env:USERPROFILE\.vscode\extensions\anthropic.claude-code-<version>-win32-x64\resources\native-binary\claude.exe"`.
+- If `claude` isn't on the PATH, install the CLI with its native installer:
+  `irm https://claude.ai/install.ps1 | iex`.
 - `--scope local` stores the token in `~/.claude.json`, under this project only; never
   in the repo.
-- `/v1/mcp` is Atlassian's stable endpoint. `/v2/mcp` is the preview, and it needs a
-  different set of scopes.
 - PowerShell keeps the command, token included, in its history. Remove it:
   ```powershell
   $h = (Get-PSReadLineOption).HistorySavePath; (Get-Content $h) | Where-Object { $_ -notmatch 'Bearer' } | Set-Content $h
   ```
 
 Start a new session, then check: Claude reads `AA-1`. Claude passes the site,
-`0marchand.atlassian.net`, to each call: the token has no `read:me` scope, so the
-tools that look up your sites are refused.
+`0marchand.atlassian.net`, to each call: the server refuses a Jira call without it.
+The tools that look up your sites work, but passing the site saves a call.
 
 ## 4. GitHub link and status rules
 - The **GitHub for Atlassian** app (by Atlassian) is installed on 0marchand, for this
@@ -89,6 +90,6 @@ values to it while debugging.
 - An autolink turns `AA-<n>` into a link to `https://0marchand.atlassian.net/browse/AA-<n>`.
 
 ## Token expiry
-The token was created on 17 December 2026 and expires on 17 December 2027. To renew
+The token was created on 21 December 2026 and expires on 21 December 2027. To renew
 it, create a new one (step 1), run `claude mcp remove atlassian -s local`, then
-repeat step 3.
+repeat step 3. Once the new one works, revoke the old one, so only one exists.

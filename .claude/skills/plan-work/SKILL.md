@@ -29,13 +29,12 @@ notes, then fleshed out.
 
 ## The connector
 Atlassian's MCP server, acting as the service account (`docs/jira-account.md`):
-- Pass `cloudId: "0marchand.atlassian.net"` on every call. The token has no `read:me`
-  scope, so the tools that look up sites are refused.
-- `createJiraIssue` needs `issueTypeName` too, though its schema names only
-  `issueType`: pass both.
-- `createJiraIssue` drops components and fix versions without an error; `parent` works.
-  Set them afterwards with `editJiraIssue` (`fixVersions`, `components`, each a list of
-  `{ "name": ... }`), then read the story back to check.
+- Pass `cloudId: "0marchand.atlassian.net"` on every call: the server refuses a Jira
+  call without it.
+- `createJiraIssue` keeps `parent`, and fix versions passed in `fields`
+  (`[{ "name": "Fix versions", "value": [{ "name": ... }] }]`). Components at create
+  are untested: read the story back, and set any that are missing with `editJiraIssue`.
+- Rank with `editJiraIssue`'s `rankBeforeIssue` or `rankAfterIssue`.
 
 ## The user's steps
 The service account can't create releases or components: least privilege, by choice.
