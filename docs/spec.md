@@ -227,6 +227,7 @@ Everything except clicking is tested offline; clicking is tested live. The page 
   }
   ```
   Snapshot files are stored byte-exact: `.gitattributes` marks their folder `-text`.
+  Every other text file is checked out with LF (`eol=lf`), so built bytes match on Windows and in CI.
 - **Snapshot set:** Easy Apply, offsite, bilingual, a "(Verified job)" card, a header-vs-description conflict; later, a posting with quotes, backslashes and links.
 - **Server:** xUnit tests for each tool against stored fixtures. Each test that starts the server gives it its own database file, so CI needs no database.
 - **Hash:** shared test inputs and expected hashes, run in both JavaScript and C#.
@@ -368,3 +369,4 @@ Each change to this document after 30 November 2026: what changed and why. Every
 | 2026-12-21 | Decision log: three rows for the Jira structure, the planning words, and stories that grow from raw notes | Records the choices and their reasons | AA-2 |
 | 2026-12-21 | Change log: the Issue column holds Jira keys from AA-1 on | GitHub issues are history | AA-2 |
 | 2026-12-21 | Decision log: epics close by a rule; releases and components stay with you | Least privilege for the service account, with the steps written into plan-work | AA-2 |
+| 2026-12-22 | Testing: every text file but the snapshots is checked out with LF (`eol=lf`) | With `core.autocrlf=true`, a build on Windows embedded `helper.js` with CRLF, unlike CI; the hash needs the same bytes on both | AA-20 |
