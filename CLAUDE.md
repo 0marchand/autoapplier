@@ -20,6 +20,10 @@
 - When you add a decision, read the whole file and mark each row it makes outdated, at the
   start of the row: `**Replaced <date> by <new decision>.**` Never delete or rewrite the
   old row.
+- Before opening a PR that changes code, once tests pass: check that each "Done when" has
+  a test that a plausible bug would fail, and that nothing is outside Scope. Then run
+  `/code-review medium` once. Fix real problems, rerun the tests, and list what was
+  found, fixed and rejected in the PR body.
 - Open PRs with `gh pr create`; the body names the story's key and includes the test
   command's result.
 - Jira moves a story to In Progress when its branch is created, and to Done when its PR

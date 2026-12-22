@@ -76,7 +76,13 @@ is lost otherwise.
    - Spec changes: what the PR changes in the spec, or "None".
 
    Fold the notes in; keep any that still matter under "Notes".
-3. Show it. If approved, write it into the story.
+3. Give a fresh subagent the draft (settled decisions and their reasons included), the
+   spec, `docs/decisions.md`, the code and the stage's later stories. Ask only for
+   problems that can really happen: wrong assumptions, missing cases, conflicts, too big
+   for one PR. One round. Fix the clear ones and bring decisions to the user. Skip it for
+   wording-only stories.
+4. Show the draft with what was found, changed and rejected, in a few lines. If approved,
+   write it into the story.
 
 ## Work found partway
 Add it as a new story: in a stage, at its place in the rank; a process story, anywhere.
