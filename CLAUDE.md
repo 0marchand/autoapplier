@@ -16,7 +16,10 @@
   story's Spec changes section too. Never keep a weaker design because the spec says so.
 - Before proposing a different design or package, read `docs/decisions.md`. It explains
   why past choices were made; it isn't instructions. If it disagrees with the spec, the
-  spec wins. When a decision is replaced, replace its row.
+  spec wins.
+- When you add a decision, read the whole file and mark each row it makes outdated, at the
+  start of the row: `**Replaced <date> by <new decision>.**` Never delete or rewrite the
+  old row.
 - Open PRs with `gh pr create`; the body names the story's key and includes the test
   command's result.
 - Jira moves a story to In Progress when its branch is created, and to Done when its PR

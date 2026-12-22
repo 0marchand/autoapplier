@@ -1,6 +1,6 @@
 # Decisions
 
-The choices behind the [spec](spec.md). Each one was made on 29 or 30 November 2026 unless dated, with the reason it was made.
+The choices behind the [spec](spec.md). Each one was made on 29 or 30 November 2026 unless dated, with the reason it was made. A replaced decision stays, marked at the start of its row.
 
 | Decision | Why |
 | --- | --- |
@@ -26,23 +26,27 @@ The choices behind the [spec](spec.md). Each one was made on 29 or 30 November 2
 | No run, card or event tables | Proof of concept: failures go in the chat summary; logging is added if needed |
 | Nothing in the server writes to standard output | Standard output carries the MCP protocol |
 | Parsing by a background polling worker | Stage 1's tool calls don't wait on the LLM API; an outage doesn't stall the browser run |
-| One `postings` table, parsed fields in one JSON column | One row per job; the parser's output shape can change without migrations |
+| **Replaced 17 Dec 2026 by `parsed` as JSON text.** One `postings` table, parsed fields in JSONB | One row per job; the parser's output shape can change without migrations |
 | A failed parse isn't retried automatically | Repeated failing calls would drain API credits |
 | Prompt injection: accepted risk | A personal proof of concept; the model has its own defences; mitigation adds weight |
+| **Replaced 17 Dec 2026 by SQLite.** (15 Dec 2026) PostgreSQL arrives with `register_cards`, not the server skeleton | `get_setup` doesn't need it; one new moving part per issue |
 | (15 Dec 2026) The MCP server uses the official C# SDK, `ModelContextProtocol` | It runs on the generic host, and tool descriptions come from attributes |
 | (15 Dec 2026) No helper version | Each run opens its own tab and installs the helper fresh; one server process serves one copy; the length and hash check catches altered text. Accepted gap: a stale helper that slices differently goes unnoticed |
+| **Replaced 15 Dec 2026 by the start URL constant.** (15 Dec 2026) The start URL lives in `appsettings.json` | The search is configured, not coded |
 | (15 Dec 2026) `helper.js` is an embedded resource | No file path at runtime; the helper ships with the server |
-| (15 Dec 2026) The start URL is a constant in the code, not in `appsettings.json` | One value: a settings file added problems and no value. Revisit with a second setting or a second machine |
+| **Replaced 15 Dec 2026 by the start URL constant.** (15 Dec 2026) The server's content root is its own folder (`AppContext.BaseDirectory`), untested | The app that launches the server picks the working directory, and `appsettings.json` must still be found. One line, so no test: a deliberate exception |
+| **Replaced 22 Dec 2026 by each story listing its spec changes, with no Change log.** (15 Dec 2026) Each issue carries its design doc changes, logged in the Change log | Keeps this document in step with the code |
+| (15 Dec 2026) The start URL is a constant in the code; this replaces the `appsettings.json` and content root rows | One value, run from source: a settings file added problems and no value. Revisit with a second setting or a second machine |
 | (17 Dec 2026) SQLite replaces PostgreSQL | One user, one machine, one table: a file needs no database server, install, password or CI service |
 | (17 Dec 2026) Dapper on `Microsoft.Data.Sqlite` | The SQL stays visible, and rows map onto records without hand-written reading code |
 | (17 Dec 2026) The schema grows in numbered steps recorded in `PRAGMA user_version`, not a migration package | SQLite's own tool for this; a package would add a journal table for what is one integer |
-| (17 Dec 2026) `parsed` is JSON text | A `STRICT` SQLite table has no JSON type; SQLite's JSON functions read text |
+| (17 Dec 2026) `parsed` is JSON text; this replaces the JSONB row | A `STRICT` SQLite table has no JSON type; SQLite's JSON functions read text |
 | (17 Dec 2026) The database path follows the server's folder, not a fixed app-data path | Only the published copy can reach real data; the tests and `dotnet run` get a throwaway file. Strays from the usual fixed path, deliberately |
 | (17 Dec 2026) The helper is tested with Playwright for .NET in xUnit, not jsdom, happy-dom or npm Playwright | Real `innerText` in Chrome's engine, which jsdom lacks; one language, one test command, no npm |
 | (17 Dec 2026) Our own xUnit assembly fixture launches Chromium, not `Microsoft.Playwright.Xunit.v3` | That package isn't tested on our xUnit version or runner, and every test needs a custom context anyway. Revisit if Microsoft supports Microsoft.Testing.Platform, or we need other browsers |
 | (17 Dec 2026) Snapshots are served at the start URL, with every other request aborted and page scripts off | Nothing reaches the network, LinkedIn's code doesn't run, and the helper still sees the real URL |
 | (17 Dec 2026) Stylesheets are saved beside snapshots, not an MHTML capture and not a helper that selects elements | The only way tested that matches the live text and keeps the real URL: MHTML loads only from `file://`. LinkedIn's class names are hashed per build, so selecting by them would make the live helper more fragile. Fallback if stylesheets stop being enough: test the helper's text parsing on captured text alone |
-| (17 Dec 2026) Snapshots are committed as captured, without hygiene | Your name in a public repo is acceptable to you, and a scrub step adds weight. Session values in the HTML are useless without the cookie, which never appears in the page's HTML |
+| (17 Dec 2026) Snapshots are committed as captured, without hygiene; this replaces the Fixture hygiene rule | Your name in a public repo is acceptable to you, and a scrub step adds weight. Session values in the HTML are useless without the cookie, which never appears in the page's HTML |
 | (17 Dec 2026) Planning in Jira, not GitHub issues | Epics and stories fit how items are fleshed out, partly or fully, and Jira reads better as work experience. The closed GitHub issues stay as history |
 | (17 Dec 2026) Claude acts in Jira as an Atlassian service account, through Atlassian's MCP server | As on GitHub through its bot: a sanctioned bot account, free, using no license. Setup in `docs/jira-account.md` |
 | (17 Dec 2026) Status changes are Jira automation rules, plus a required CI check for the Jira key they depend on, not instructions to Claude | A rule runs every time; an instruction can be forgotten |
