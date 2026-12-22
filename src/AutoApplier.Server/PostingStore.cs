@@ -13,13 +13,15 @@ public sealed class PostingStore(string connectionString)
             .ToHashSet();
     }
 
-    public void Store(string jobId, PostingHeader header, string description, int length, string hash, DateTime capturedAtUtc)
+    // False when the job is already stored; its row stays as it is.
+    public bool TryStore(string jobId, PostingHeader header, string description, int length, string hash, DateTime capturedAtUtc)
     {
         using var connection = new SqliteConnection(connectionString);
-        connection.Execute(
+        var rowsWritten = connection.Execute(
             """
             INSERT INTO postings (job_id, title, company, place, age, applicants, apply_type, description, length, hash, captured_at)
             VALUES (@jobId, @Title, @Company, @Place, @Age, @Applicants, @ApplyType, @description, @length, @hash, @capturedAt)
+            ON CONFLICT (job_id) DO NOTHING
             """,
             new
             {
@@ -28,5 +30,6 @@ public sealed class PostingStore(string connectionString)
                 // "O" is ISO-8601, ending in Z for a UTC time.
                 capturedAt = capturedAtUtc.ToString("O"),
             });
+        return rowsWritten == 1;
     }
 }
