@@ -6,13 +6,13 @@ namespace AutoApplier.Server.Tests;
 public class GetSetupTests
 {
     [Fact]
-    public async Task Server_lists_exactly_two_tools_get_setup_and_register_cards()
+    public async Task Server_lists_exactly_its_three_tools()
     {
         await using var client = await TestServer.ConnectAsync();
 
         var tools = await client.ListToolsAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        Assert.Equal(["get_setup", "register_cards"], tools.Select(t => t.Name).Order());
+        Assert.Equal(["get_setup", "register_cards", "store_raw_posting"], tools.Select(t => t.Name).Order());
     }
 
     [Fact]

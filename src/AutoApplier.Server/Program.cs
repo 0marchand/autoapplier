@@ -26,6 +26,6 @@ builder.Services.AddSingleton(new PostingStore(connectionString));
 builder.Services
     .AddMcpServer()
     .WithStdioServerTransport()
-    .WithTools([typeof(SetupTool), typeof(RegisterCardsTool)], toolJson);
+    .WithTools([typeof(SetupTool), typeof(RegisterCardsTool), typeof(StoreRawPostingTool)], toolJson);
 
 await builder.Build().RunAsync();
