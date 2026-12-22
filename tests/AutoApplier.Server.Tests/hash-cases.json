@@ -1,0 +1,11 @@
+[
+  { "input": "", "expected": "811c9dc5", "why": "Published FNV-1a value" },
+  { "input": "a", "expected": "e40c292c", "why": "Published FNV-1a value" },
+  { "input": "foobar", "expected": "bf9cf968", "why": "Published FNV-1a value" },
+  { "input": "Remote", "expected": "0da0f373", "why": "Leading zero kept" },
+  { "input": "é", "expected": "6c0b6c44", "why": "French accent" },
+  { "input": "’", "expected": "1c3ee154", "why": "Code unit above 255" },
+  { "input": "🚀", "expected": "4b328e38", "why": "Two code units" },
+  { "input": "a\nb", "expected": "28e4c710", "why": "Line break" },
+  { "input": "a\r\nb", "expected": "c40663db", "why": "CRLF differs from LF" }
+]

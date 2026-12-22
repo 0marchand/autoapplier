@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <None Include="Snapshots\**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="hash-cases.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

@@ -16,4 +16,17 @@ window.__ingest = {
       };
     });
   },
+
+  // 32-bit FNV-1a, but over whole UTF-16 code units, not bytes as in the standard: simpler,
+  // and only TextHash.cs on the server has to match. Change both together, or every posting
+  // is a mismatch.
+  hash(text) {
+    let hash = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) {
+      // Math.imul multiplies in 32 bits; * would lose the low bits.
+      hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
+    }
+    // >>> 0 makes the signed result unsigned.
+    return (hash >>> 0).toString(16).padStart(8, "0");
+  },
 };
