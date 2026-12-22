@@ -1,2 +1,5 @@
+# Text files are LF on every checkout, so a build on Windows embeds the same bytes as CI.
+* text=auto eol=lf
+
 # Snapshots are compared byte for byte: Git must never convert their line endings.
 tests/AutoApplier.Server.Tests/Snapshots/** -text

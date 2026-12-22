@@ -43,6 +43,15 @@ public class GetSetupTests
         Assert.Contains("window.__ingest", setup.GetProperty("helperCode").GetString());
     }
 
+    [Fact]
+    public async Task Get_setup_returns_helper_code_with_lf_line_endings_only()
+    {
+        var setup = await CallGetSetupAsync();
+
+        // The hash runs on exact bytes, so a build on Windows must embed what CI embeds.
+        Assert.DoesNotContain("\r", setup.GetProperty("helperCode").GetString());
+    }
+
     private static async Task<JsonElement> CallGetSetupAsync()
     {
         await using var client = await TestServer.ConnectAsync();
