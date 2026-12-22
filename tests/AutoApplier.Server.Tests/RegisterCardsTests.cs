@@ -1,6 +1,4 @@
 using System.Text.Json;
-using Dapper;
-using Microsoft.Data.Sqlite;
 
 namespace AutoApplier.Server.Tests;
 
@@ -66,10 +64,8 @@ public class RegisterCardsTests
     public async Task A_stored_job_is_left_out_of_jobs_and_the_other_cards_come_back()
     {
         var databasePath = TestServer.NewDatabasePath();
-        var connectionString = Database.ConnectionString(databasePath);
-        Database.ApplySchema(connectionString);
-        using (var connection = new SqliteConnection(connectionString))
-            connection.Execute("INSERT INTO postings (job_id) VALUES ('4300000001')");
+        var stored = await StoreRawPostingTests.StoreAsync(databasePath, StoreRawPostingTests.ValidHeader);
+        Assert.NotEqual(true, stored.IsError);
         var newCard = """{ "jobId": "4300000002", "title": "Backend Developer", "company": "Acme" }""";
 
         var result = await RegisterCardsAsync($"[{ValidCard}, {newCard}]", databasePath);

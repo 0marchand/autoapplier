@@ -114,7 +114,9 @@ The MCP server exposes three tools to stage 1; each response says what happened,
 | --- | --- | --- | --- |
 | `get_setup` | None | Start URL (a constant in the server) and helper code | None |
 | `register_cards` | Cards (job ID, title, company) | Jobs not yet in `postings` (ID, title, company), and each rejected card with its reasons | The job ID is digits only; the title and company aren't blank; each job ID appears once per call |
-| `store_raw_posting` | Job ID, header fields, chunks exactly as received, length, hash | Stored, or mismatch with "retry" | Job not already stored; decodes and joins the chunks; recomputes length and hash. It doesn't parse: the worker does |
+| `store_raw_posting` | `jobId`, `header` (an object with the six header fields), `chunks` exactly as received, `length`, `hash` | `outcome`: `stored`, or mismatch with "retry"; an error naming each missing or blank header field | No header field missing or blank; job not already stored; decodes and joins the chunks; recomputes length and hash. It doesn't parse: the worker does |
+
+A header field error carries neither "retry" nor "stop": the job is noted under the `other` failure step, and the run goes on.
 
 How to call each tool lives in its MCP description, not in SKILL.md.
 
@@ -145,7 +147,7 @@ One SQLite table, `postings`, holds stage 1's output: one row per job, keyed by 
 | Column | Type | Written by | Notes |
 | --- | --- | --- | --- |
 | `job_id` | Text, primary key | Stage 1 | LinkedIn's job ID |
-| Header fields: title, company, place, age, applicants, apply type | Text | Stage 1 | Never changed |
+| Header fields: title, company, place, age, applicants, apply type | Text | Stage 1 | All required; never changed |
 | `description`, `length`, `hash` | Text, integer, text | Stage 1 | The raw slice, "… more" included; never changed |
 | `captured_at` | ISO-8601 UTC text | Stage 1 |  |
 | `parsed` | JSON text | Parse worker | Facts, discrepancies, verdict and reason, flags; shape checked by a C# class |
@@ -156,7 +158,7 @@ One SQLite table, `postings`, holds stage 1's output: one row per job, keyed by 
 
 The ledger rule: `register_cards` skips any job ID already in `postings`. Open jobs reach you through stage 2; closed ones are done.
 
-The schema grows in numbered steps: `PRAGMA user_version` records how many have run, and the server applies the missing ones at startup. Each story adds the step for the columns it needs, so the table starts with `job_id` only. A step that adds `NOT NULL` columns rebuilds the table, since SQLite can't add them in place.
+The schema grows in numbered steps: `PRAGMA user_version` records how many have run, and the server applies the missing ones at startup. Each story adds the step for the columns it needs, so the table starts with `job_id` only. Until stage 1 is complete, a schema step may drop and recreate the table instead of keeping its rows. If the real database holds postings by then, ask first: parsing them again costs API credits, and a rerun only finds jobs still on the results page.
 
 ## Parse worker
 

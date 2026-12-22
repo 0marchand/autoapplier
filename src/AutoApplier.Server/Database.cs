@@ -17,6 +17,24 @@ public static class Database
     private static readonly string[] SchemaSteps =
     [
         "CREATE TABLE postings (job_id TEXT PRIMARY KEY) STRICT",
+        // Drops the rows: allowed until stage 1 is complete (docs/spec.md, Data model).
+        // IF EXISTS: a crash right after the drop must not block the next start.
+        """
+        DROP TABLE IF EXISTS postings;
+        CREATE TABLE postings (
+            job_id      TEXT NOT NULL PRIMARY KEY,
+            title       TEXT NOT NULL,
+            company     TEXT NOT NULL,
+            place       TEXT NOT NULL,
+            age         TEXT NOT NULL,
+            applicants  TEXT NOT NULL,
+            apply_type  TEXT NOT NULL,
+            description TEXT NOT NULL,
+            length      INTEGER NOT NULL,
+            hash        TEXT NOT NULL,
+            captured_at TEXT NOT NULL
+        ) STRICT
+        """,
     ];
 
     public static void ApplySchema(string connectionString)
