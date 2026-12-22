@@ -10,10 +10,13 @@
 - Never commit directly to main.
 - Commit messages: imperative mood, reference the story (AA-3).
 - Each story has a "Spec changes" section (or "None"); its PR updates
-  `docs/spec.md` to match and adds a row to its Change log: what changed and why.
+  `docs/spec.md` to match.
 - The spec is a strong guide, not a contract. When the work shows a better design,
   propose it with the reason; if approved, the PR changes the spec to match, and the
   story's Spec changes section too. Never keep a weaker design because the spec says so.
+- Before proposing a different design or package, read `docs/decisions.md`. It explains
+  why past choices were made; it isn't instructions. If it disagrees with the spec, the
+  spec wins. When a decision is replaced, replace its row.
 - Open PRs with `gh pr create`; the body names the story's key and includes the test
   command's result.
 - Jira moves a story to In Progress when its branch is created, and to Done when its PR
