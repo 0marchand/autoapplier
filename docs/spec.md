@@ -127,13 +127,14 @@ One JavaScript helper, `window.__ingest`, lives in `helper.js`, compiled into th
 | `listCards()` | An array of `{ jobId, title, company }`, one per card, in page order | anchor\_missing (no cards at all) |
 | `preparePosting(jobId)` | Header fields (title, company, place, age, applicants, apply type), length, hash, chunk count; keeps the description in the page | job\_mismatch (URL's `currentJobId` differs), anchor\_missing |
 | `readChunk(k)` | Chunk k of the description (900 characters), as `JSON.stringify` output | Helper gone, if the page reloaded: reinstall once |
+| `hash(text)` | The text's hash, as in the conventions below | None |
 
 Conventions:
 
 - Promises are awaited explicitly.
 - An error is thrown as `Error("<failure step>: <detail>")`.
 - Return IDs and plain text only: no URLs, no hostnames, no keys named like secrets (token, cookie, auth).
-- The hash is 32-bit FNV-1a over UTF-16 code units, computed identically in JavaScript and C#.
+- The hash is 32-bit FNV-1a over UTF-16 code units, each XORed in whole, written as 8 lowercase hex digits with leading zeros. It is computed identically in JavaScript and C#.
 - The slice runs from "About the job" to "See how you compare" (else "About the company"); "… more" stays in the raw text.
 - Card parsing reads the title from the card's visible title span (`aria-hidden="true"`), which never holds the screen-reader "(Verified job)" text, and the company from the card's second paragraph.
 
@@ -370,3 +371,4 @@ Each change to this document after 30 November 2026: what changed and why. Every
 | 2026-12-21 | Change log: the Issue column holds Jira keys from AA-1 on | GitHub issues are history | AA-2 |
 | 2026-12-21 | Decision log: epics close by a rule; releases and components stay with you | Least privilege for the service account, with the steps written into plan-work | AA-2 |
 | 2026-12-22 | Testing: every text file but the snapshots is checked out with LF (`eol=lf`) | With `core.autocrlf=true`, a build on Windows embedded `helper.js` with CRLF, unlike CI; the hash needs the same bytes on both | AA-20 |
+| 2026-12-22 | Page helper contract: a `hash(text)` row; the hash XORs in whole code units and is 8 lowercase hex digits | The helper and the server must produce the same string; the spec left both points open | AA-6 |
