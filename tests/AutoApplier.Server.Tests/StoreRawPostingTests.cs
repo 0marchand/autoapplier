@@ -84,6 +84,83 @@ public class StoreRawPostingTests
         await AssertRefusedAsync(JsonSerializer.Serialize(header), "place is blank; applicants is blank");
     }
 
+    [Theory]
+    [InlineData("\"… more")] // The closing quote dropped.
+    [InlineData("\"…\nmore\"")] // A raw line break.
+    [InlineData("null")]
+    public async Task A_chunk_that_is_not_a_JSON_string_is_a_mismatch_that_names_it(string badChunk)
+    {
+        await AssertMismatchAsync([Chunks[0], Chunks[1], badChunk], "chunk 2 is not a JSON string");
+    }
+
+    [Fact]
+    public async Task An_empty_chunk_list_is_a_mismatch()
+    {
+        await AssertMismatchAsync([], $"length: expected {Description.Length}, got 0");
+    }
+
+    [Fact]
+    public async Task Text_of_the_wrong_length_is_a_mismatch()
+    {
+        await AssertMismatchAsync(
+            [Chunks[0], Chunks[1], "\"… mor\""], $"length: expected {Description.Length}, got {Description.Length - 1}");
+    }
+
+    [Fact]
+    public async Task One_changed_character_is_a_mismatch()
+    {
+        var actualHash = TextHash.Compute(Description.Replace("… more", "… mare"));
+
+        await AssertMismatchAsync(
+            [Chunks[0], Chunks[1], "\"… mare\""], $"hash: expected {TextHash.Compute(Description)}, got {actualHash}");
+    }
+
+    [Fact]
+    public async Task A_correct_call_after_a_mismatch_stores_the_posting()
+    {
+        var databasePath = TestServer.NewDatabasePath();
+
+        var first = await StoreAsync(databasePath, ValidHeader, []);
+        var second = await StoreAsync(databasePath, ValidHeader);
+
+        Assert.Equal("mismatch", Outcome(first));
+        Assert.Equal("stored", Outcome(second));
+        using var connection = new SqliteConnection(Database.ConnectionString(databasePath));
+        Assert.Equal(Description, connection.QuerySingle<string>("SELECT description FROM postings"));
+    }
+
+    [Fact]
+    public async Task A_job_already_stored_is_reported_before_any_other_check_and_keeps_its_row()
+    {
+        var databasePath = TestServer.NewDatabasePath();
+
+        await StoreAsync(databasePath, ValidHeader);
+        // No header fields, and text that doesn't match its length and hash.
+        var second = await StoreAsync(databasePath, "{}", ["\"Other text\""]);
+
+        Assert.NotEqual(true, second.IsError);
+        Assert.Equal("already_stored", Outcome(second));
+        using var connection = new SqliteConnection(Database.ConnectionString(databasePath));
+        Assert.Equal(Description, connection.QuerySingle<string>("SELECT description FROM postings"));
+    }
+
+    private static string? Outcome(CallToolResult result) =>
+        result.StructuredContent!.Value.GetProperty("outcome").GetString();
+
+    private static async Task AssertMismatchAsync(string[] chunks, string detail)
+    {
+        var databasePath = TestServer.NewDatabasePath();
+
+        var result = await StoreAsync(databasePath, ValidHeader, chunks);
+
+        Assert.NotEqual(true, result.IsError);
+        Assert.Equal("mismatch", Outcome(result));
+        Assert.Equal("retry", result.StructuredContent!.Value.GetProperty("next").GetString());
+        Assert.Equal(detail, result.StructuredContent!.Value.GetProperty("detail").GetString());
+        using var connection = new SqliteConnection(Database.ConnectionString(databasePath));
+        Assert.Equal(0, connection.ExecuteScalar<int>("SELECT count(*) FROM postings"));
+    }
+
     private static async Task AssertRefusedAsync(string headerJson, string message)
     {
         var databasePath = TestServer.NewDatabasePath();
@@ -97,8 +174,10 @@ public class StoreRawPostingTests
         Assert.Equal(0, connection.ExecuteScalar<int>("SELECT count(*) FROM postings"));
     }
 
-    // Stores job 4300000001 through the tool; RegisterCardsTests uses it too.
-    internal static async Task<CallToolResult> StoreAsync(string databasePath, string headerJson)
+    // Stores job 4300000001 through the tool; RegisterCardsTests uses it too. The length and hash
+    // sent are always those of Description, whatever the chunks hold.
+    internal static async Task<CallToolResult> StoreAsync(
+        string databasePath, string headerJson, string[]? chunks = null)
     {
         await using var client = await TestServer.ConnectAsync(databasePath);
 
@@ -108,7 +187,7 @@ public class StoreRawPostingTests
             {
                 ["jobId"] = "4300000001",
                 ["header"] = JsonDocument.Parse(headerJson).RootElement,
-                ["chunks"] = Chunks,
+                ["chunks"] = chunks ?? Chunks,
                 ["length"] = Description.Length,
                 ["hash"] = TextHash.Compute(Description),
             },
