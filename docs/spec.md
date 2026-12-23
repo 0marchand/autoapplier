@@ -114,7 +114,7 @@ The MCP server exposes three tools to stage 1; each response says what happened,
 | --- | --- | --- | --- |
 | `get_setup` | None | Start URL (a constant in the server) and helper code | None |
 | `register_cards` | Cards (job ID, title, company) | Jobs not yet in `postings` (ID, title, company), and each rejected card with its reasons | The job ID is digits only; the title and company aren't blank; each job ID appears once per call |
-| `store_raw_posting` | `jobId`, `header` (an object with the six header fields), `chunks` exactly as received, `length`, `hash` | `outcome`: `stored`; `already_stored` (nothing written, not a failure); or `mismatch`, with `next`: `retry` and a `detail` saying what differs. An error names each missing or blank header field | No header field missing or blank; job not already stored; decodes and joins the chunks; recomputes length and hash. It doesn't parse: the worker does |
+| `store_raw_posting` | `jobId`, `header` (an object with the six header fields), `chunks` exactly as received, `length`, `hash` | `outcome`: `stored`; `already_stored` (nothing written, not a failure); or `mismatch`, with `next`: `retry` and a `detail` saying what differs. An error names each missing or blank header field | Job not already stored, checked first; no header field missing or blank; decodes and joins the chunks; recomputes length and hash. It doesn't parse: the worker does |
 
 A header field error carries neither "retry" nor "stop": the job is noted under the `other` failure step, and the run goes on.
 

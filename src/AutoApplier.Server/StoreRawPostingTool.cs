@@ -14,6 +14,9 @@ public static class StoreRawPostingTool
     public static StoreResult StoreRawPosting(
         string jobId, PostingHeader header, string[] chunks, int length, string hash, PostingStore postings)
     {
+        // First: a stored job needs nothing more, whatever the rest of the call holds.
+        if (postings.StoredJobIds([jobId]).Count > 0) return new StoreResult("already_stored");
+
         (string Name, string? Value)[] fields =
         [
             ("title", header.Title),
@@ -37,8 +40,8 @@ public static class StoreRawPostingTool
         var actualHash = TextHash.Compute(description);
         if (actualHash != hash) return Mismatch($"hash: expected {hash}, got {actualHash}");
 
-        var stored = postings.TryStore(jobId, header, description, length, hash, DateTime.UtcNow);
-        return new StoreResult(stored ? "stored" : "already_stored");
+        postings.Store(jobId, header, description, length, hash, DateTime.UtcNow);
+        return new StoreResult("stored");
     }
 
     // Null when the chunk isn't a JSON string; the JSON text null decodes to null by itself.

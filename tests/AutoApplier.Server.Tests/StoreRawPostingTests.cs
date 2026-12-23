@@ -130,13 +130,13 @@ public class StoreRawPostingTests
     }
 
     [Fact]
-    public async Task A_job_already_stored_keeps_its_first_row()
+    public async Task A_job_already_stored_is_reported_before_any_other_check_and_keeps_its_row()
     {
         var databasePath = TestServer.NewDatabasePath();
 
         await StoreAsync(databasePath, ValidHeader);
-        // Its own length and hash, so only the job ID stands in the way.
-        var second = await StoreAsync(databasePath, ValidHeader, ["\"Other text\""], "Other text");
+        // No header fields, and text that doesn't match its length and hash.
+        var second = await StoreAsync(databasePath, "{}", ["\"Other text\""]);
 
         Assert.NotEqual(true, second.IsError);
         Assert.Equal("already_stored", Outcome(second));
@@ -175,9 +175,9 @@ public class StoreRawPostingTests
     }
 
     // Stores job 4300000001 through the tool; RegisterCardsTests uses it too. The length and hash
-    // sent are those of text, whatever the chunks hold.
+    // sent are always those of Description, whatever the chunks hold.
     internal static async Task<CallToolResult> StoreAsync(
-        string databasePath, string headerJson, string[]? chunks = null, string text = Description)
+        string databasePath, string headerJson, string[]? chunks = null)
     {
         await using var client = await TestServer.ConnectAsync(databasePath);
 
@@ -188,8 +188,8 @@ public class StoreRawPostingTests
                 ["jobId"] = "4300000001",
                 ["header"] = JsonDocument.Parse(headerJson).RootElement,
                 ["chunks"] = chunks ?? Chunks,
-                ["length"] = text.Length,
-                ["hash"] = TextHash.Compute(text),
+                ["length"] = Description.Length,
+                ["hash"] = TextHash.Compute(Description),
             },
             cancellationToken: TestContext.Current.CancellationToken);
     }
