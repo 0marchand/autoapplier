@@ -1,0 +1,41 @@
+name: Close epic
+
+on:
+  issues:
+    types: [closed]
+
+permissions:
+  issues: write
+
+jobs:
+  close-epic:
+    name: Close epic
+    runs-on: ubuntu-latest
+    steps:
+      # Prints the parent's number only if it's an open epic with no open sub-issue left.
+      # No parent, as for a process story, is normal: nothing is printed or closed.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          epic=$(gh api graphql -F owner='{owner}' -F repo='{repo}' -F number="$ISSUE" -f query='
+            query($owner: String!, $repo: String!, $number: Int!) {
+              repository(owner: $owner, name: $repo) {
+                issue(number: $number) {
+                  parent {
+                    number
+                    state
+                    issueType { name }
+                    subIssues(first: 100) { nodes { state } }
+                  }
+                }
+              }
+            }' --jq '
+            .data.repository.issue.parent
+            | select(. != null and .state == "OPEN" and .issueType.name == "Epic")
+            | select(all(.subIssues.nodes[]; .state == "CLOSED"))
+            | .number')
+          if [[ -n "$epic" ]]; then
+            gh issue close "$epic"
+          fi

@@ -1,0 +1,28 @@
+name: Story link
+
+# Its own file: "edited" reruns it when the PR body changes, without rerunning the build.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+jobs:
+  story-link:
+    name: Story link
+    runs-on: ubuntu-latest
+    steps:
+      # "Closes #<n>" links the PR to its story, which moves the story's status.
+      - env:
+          BRANCH: ${{ github.head_ref }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if [[ ! "$BRANCH" =~ ^([0-9]+)-. ]]; then
+            echo "::error::Branch '$BRANCH' must start with its story's issue number, like 61-short-slug."
+            exit 1
+          fi
+          number="${BASH_REMATCH[1]}"
+          if ! grep -qE "^Closes #$number\b" <<< "$BODY"; then
+            echo "::error::The PR body needs a line that starts with 'Closes #$number', the story in the branch name."
+            exit 1
+          fi

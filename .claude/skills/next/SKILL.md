@@ -11,19 +11,29 @@ Starts in a fresh session, when the user asks what's next. Ends when a story is 
 together with its first action. The work on the story is outside this skill.
 
 ## Gather the choices
-Read them from Jira, not from memory (the connector's quirks are in plan-work):
+Read them from GitHub, not from memory:
 - Every open process story. They have no order:
-  `project = AA AND component = Process AND statusCategory != Done`
-- The stage's next story: the first open story by rank in the first unreleased release.
-  Only that one is a choice:
-  `project = AA AND fixVersion = earliestUnreleasedVersion(AA) AND type = Story AND statusCategory != Done ORDER BY Rank ASC`
+  ```
+  gh issue list --type Process --limit 100 --json number,title,body
+  ```
+- The stage's next story: the first open story, by position, in the earliest open
+  milestone. Only that one is a choice:
+  ```
+  gh api 'repos/0marchand/autoapplier/milestones?state=open&per_page=100' --jq 'min_by(.number) | {number, title}'
+  gh project item-list 1 --owner 0marchand --limit 200 --format json --query 'is:open type:Story milestone:"<title>"' --jq '.items[0].content | {number, title, body}'
+  ```
 
 For each, note whether it's fleshed out: its description has Context, Scope, Out of
 scope, Done when and Spec changes. Anything less, raw notes included, isn't.
 
-If the stage search finds nothing while a release is still unreleased, the stage is done.
-Say so, and ask the user to release it: Space settings → Versions → the release → Release.
-The next search then looks in the next stage.
+If the milestone is open but has no open story, ask the user whether the stage is done. On
+a yes, close it, then search again, in the next stage:
+```
+gh api -X PATCH repos/0marchand/autoapplier/milestones/<number> -f state=closed
+```
+
+If no milestone is open, the next stage isn't set up yet: say so (plan-work, "Set up a
+stage").
 
 ## Recommend
 Show the choices and recommend the one that makes most sense next, with the reason in a
