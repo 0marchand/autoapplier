@@ -12,9 +12,11 @@ Tokens (classic). Scopes:
 - `repo`: push, pull requests, issues.
 - `read:org`: `gh auth login` refuses a token without it.
 - `workflow`: pushes that touch `.github/workflows/` are rejected without it.
+- `project`: planning lives in a GitHub project (`docs/github-project.md`).
 
 Classic, not fine-grained: a fine-grained token can't write to a repository owned by
-another user, where its account is only a collaborator. The accepted gap: a classic
+another user, where its account is only a collaborator, or reach a project owned by a
+user. The accepted gap: a classic
 token can also write to any public repository.
 
 ## 2. A gh config for the bot only
@@ -69,7 +71,7 @@ these environment variables:
 Start a new session, then check: `gh api user --jq .login` prints `0marchand-bot`.
 
 ## 4. Repository
-- The bot is a collaborator on the repo.
+- The bot is a collaborator on the repo, and has the Write role on project 1.
 - The `main` ruleset (Primary) requires 1 approval, so a bot's PR merges only once
   0marchand approves it. It also dismisses stale approvals and requires resolved
   conversations.

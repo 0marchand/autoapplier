@@ -255,7 +255,7 @@ None of these blocks the first build; each is answered when its stage or a real 
 
 ## Build order
 
-Build the thinnest end-to-end path first; each step's acceptance check proves the next step's assumption. In Jira, stage 1 is the release [Stage 1: ingest](https://0marchand.atlassian.net/projects/AA/versions/10000/tab/release-report-all-issues), each step is an epic, and each epic is cut into stories. Steps 1 and 2 were planned in GitHub issue [#9](https://github.com/0marchand/autoapplier/issues/9).
+Build the thinnest end-to-end path first; each step's acceptance check proves the next step's assumption. On GitHub, stage 1 is the milestone [Stage 1: ingest](https://github.com/0marchand/autoapplier/milestone/1), each step is an epic, and each epic is cut into stories. Steps 1 and 2 were planned in GitHub issue [#9](https://github.com/0marchand/autoapplier/issues/9).
 
 1. **Server skeleton:** the C# MCP server and `get_setup`.
    - Accepted when a chat calls `get_setup` and gets the helper code back.

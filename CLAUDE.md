@@ -5,10 +5,11 @@
   `powershell -File tests/AutoApplier.Server.Tests/bin/Debug/net11.0/playwright.ps1 install chromium`
 
 # Git workflow
-- One story per PR. Branch from main, named after the story's Jira key:
-  `AA-<n>-<short-slug>`. A required CI check rejects any other name.
+- One story per PR. Branch from main, named after the story's issue number:
+  `<n>-<short-slug>`. The PR body has a line `Closes #<n>`. A required CI check rejects
+  a PR without both.
 - Never commit directly to main.
-- Commit messages: imperative mood, reference the story (AA-3).
+- Commit messages: imperative mood, reference the story (#61).
 - Each story has a "Spec changes" section (or "None"); its PR updates
   `docs/spec.md` to match.
 - The spec is a strong guide, not a contract. When the work shows a better design,
@@ -24,18 +25,18 @@
   a test that a plausible bug would fail, and that nothing is outside Scope. Then run
   `/code-review medium` once. Fix real problems, rerun the tests, and list what was
   found, fixed and rejected in the PR body.
-- Open PRs with `gh pr create`; the body names the story's key and includes the test
-  command's result.
-- Jira moves a story to In Progress when its branch is created, and to Done when its PR
+- Open PRs with `gh pr create`; the body includes the test command's result.
+- The project moves a story to In Progress when its PR opens, and to Done when its PR
   merges. Don't move it by hand.
 
 # Planning
 - Start each story with `/next`.
-- Planning lives in Jira: site `0marchand.atlassian.net`, space `AA` (setup:
-  `docs/jira-account.md`). A stage is a release, a build step an epic, and a story one
-  PR; order is the backlog rank. Process stories have the component "Process" and no order.
+- Planning lives in GitHub issues and project 1 of 0marchand (setup:
+  `docs/github-project.md`). A stage is a milestone, a build step an epic, and a story one
+  PR; order is the position in the project. Process stories have the type Process and no
+  order.
 - The plan-work skill sets up stages, adds raw notes to stories, fleshes them out and
-  adds new ones. GitHub issues up to #37 are history.
+  adds new ones. Issues up to #37 and `AA-<n>` keys (Jira) are history.
 
 # Review
 - I review PRs in VS Code (GitHub Pull Requests extension) with single line comments,
