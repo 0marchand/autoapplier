@@ -13,6 +13,11 @@ public sealed class ChromiumFixture : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
+        // Installs the Chromium build this Playwright version expects; quick when it's already there.
+        // Headless runs need only the shell, not the full browser.
+        var exitCode = Microsoft.Playwright.Program.Main(["install", "--only-shell", "chromium"]);
+        if (exitCode != 0) throw new InvalidOperationException($"Installing Chromium failed with exit code {exitCode}.");
+
         _playwright = await Playwright.CreateAsync();
         Browser = await _playwright.Chromium.LaunchAsync();
     }

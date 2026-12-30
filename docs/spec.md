@@ -142,7 +142,7 @@ Conventions:
 
 ## Data model
 
-One SQLite table, `postings`, holds stage 1's output: one row per job, keyed by job ID. It lives in `autoapplier.db`, in the folder above the server's own: `%LOCALAPPDATA%\AutoApplier\autoapplier.db` for the published copy.
+One SQLite table, `postings`, holds stage 1's output: one row per job, keyed by job ID. It lives in `autoapplier.db`, in the folder above the server's own.
 
 | Column | Type | Written by | Notes |
 | --- | --- | --- | --- |
@@ -230,11 +230,10 @@ Everything except clicking is tested offline; clicking is tested live. The page 
   }
   ```
   Snapshot files are stored byte-exact: `.gitattributes` marks their folder `-text`.
-  Every other text file is checked out with LF (`eol=lf`), so built bytes match on Windows and in CI.
 - **Snapshot set:** Easy Apply, offsite, bilingual, a "(Verified job)" card, a header-vs-description conflict; later, a posting with quotes, backslashes and links.
 - **Server:** xUnit tests for each tool against stored fixtures. Each test that starts the server gives it its own database file, so CI needs no database.
 - **Hash:** shared test inputs and expected hashes, run in both JavaScript and C#.
-- **CI:** GitHub Actions runs the xUnit suite on every pull request, the helper's tests included; it installs Chromium first.
+- **CI:** GitHub Actions runs the xUnit suite on every pull request, the helper's tests included. The tests install Chromium themselves when it's missing.
 - **Live:** one full run on page 1, where every job ends up either stored in postings or listed in the chat summary.
 
 ## Decisions

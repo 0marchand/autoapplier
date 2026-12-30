@@ -1,8 +1,6 @@
 # Commands
 - Build: dotnet build
-- Test: dotnet test
-- Browser for the helper tests, once per machine after a build:
-  `powershell -File tests/AutoApplier.Server.Tests/bin/Debug/net11.0/playwright.ps1 install chromium`
+- Test: dotnet test (downloads its own Chromium when it's missing)
 
 # Git workflow
 - One story per PR. Branch from main, named after the story's issue number:
@@ -52,9 +50,6 @@
 # Gotchas
 - The MCP server talks over stdout. Nothing in the server may write to
   standard output; log to stderr or a file.
-- The Claude desktop app runs a published copy of the server, never `bin`, so builds
-  don't collide with it. A manual check is: quit the app, run
-  `scripts/publish-desktop.ps1`, restart the app.
 
 # Working with me
 - I read every line. Keep diffs small and limited to the story.
