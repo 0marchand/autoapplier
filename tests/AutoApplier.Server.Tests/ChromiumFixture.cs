@@ -5,6 +5,7 @@ using Microsoft.Playwright;
 namespace AutoApplier.Server.Tests;
 
 // One headless Chromium for the whole test run; each test opens its own context.
+// Set up before any test runs: if that fails, every test fails with the setup's error.
 public sealed class ChromiumFixture : IAsyncLifetime
 {
     private IPlaywright? _playwright;
@@ -24,7 +25,8 @@ public sealed class ChromiumFixture : IAsyncLifetime
 
     public async ValueTask DisposeAsync()
     {
-        await Browser.DisposeAsync();
+        // Null when the setup failed.
+        if (Browser is not null) await Browser.DisposeAsync();
         _playwright?.Dispose();
     }
 }
