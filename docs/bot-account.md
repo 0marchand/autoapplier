@@ -25,13 +25,8 @@ config is not touched. The token goes to the system keyring, not to the folder; 
 machine without a keyring, `gh` warns and stores it in the folder's `hosts.yml` in plain text.
 
 ```sh
-# Linux: reads the token from the clipboard (xclip), so it never shows on screen.
-xclip -o -selection clipboard | GH_CONFIG_DIR=~/.config/gh-bot gh auth login --with-token
-```
-
-```powershell
-# Windows PowerShell
-$env:GH_CONFIG_DIR = "$env:APPDATA\gh-bot"; Get-Clipboard | gh auth login --with-token; Remove-Item Env:GH_CONFIG_DIR
+# Reads the token from the clipboard, so it never shows on screen.
+wl-paste | GH_CONFIG_DIR=~/.config/gh-bot gh auth login --with-token
 ```
 
 Check with `GH_CONFIG_DIR=<folder> gh api user --jq .login`: it prints `0marchand-bot`.
